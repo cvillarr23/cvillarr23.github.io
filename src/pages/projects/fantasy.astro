@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import SlotPlaceholder from '../../components/SlotPlaceholder.astro';
+import ProjectManagement from '../../components/pm/ProjectManagement.astro';
 import { DEMO_URL, DOCS_URL, FANTASY_REPOS } from '../../config';
 
 const sections = [
@@ -189,7 +190,7 @@ const stack = [
     I plan and track the project like a team would: epics with sub-issues across the five
     repositories, one pull request per ticket, and review before merge.
   </p>
-  <SlotPlaceholder label="Workflow, burndown and throughput charts" ticket="#8" />
+  <ProjectManagement />
 
   <h2 id="stack">Tech stack</h2>
   <div class="table-wrap">
