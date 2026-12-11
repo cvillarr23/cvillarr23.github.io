@@ -1,0 +1,40 @@
+---
+import type { Epic } from '../../data/pm-stats';
+
+interface Props {
+  epics: Epic[];
+}
+
+// Epics without sub-issues have no progress to show.
+const epics = Astro.props.epics.filter((e) => e.total > 0);
+const pct = (e: Epic) => Math.round((e.completed / e.total) * 100);
+---
+
+<figure class="epics">
+  <figcaption>Epic completion (closed sub-issues / all sub-issues)</figcaption>
+  <ul>
+    {epics.map((e) => (
+      <li>
+        <div class="row">
+          <span class="name">{e.title}</span>
+          <span class="count">{e.completed}/{e.total} ({pct(e)}%){e.state === 'closed' ? ', epic closed' : ''}</span>
+        </div>
+        <svg viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label={`${e.title}: ${pct(e)} percent complete`} class="bar">
+          <rect width="100" height="6" rx="3" class="track" />
+          {e.completed > 0 && <rect width={pct(e)} height="6" rx="3" class="fill" />}
+        </svg>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .epics { margin: 0 0 2rem; }
+  figcaption { font-weight: 600; margin-bottom: 0.5rem; color: var(--pm-text); }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; color: var(--pm-text); flex-wrap: wrap; }
+  .count { color: var(--pm-muted); font-variant-numeric: tabular-nums; }
+  .bar { width: 100%; height: 8px; display: block; margin-top: 0.2rem; }
+  .track { fill: var(--pm-grid); }
+  .fill { fill: var(--pm-series-1); }
+</style>

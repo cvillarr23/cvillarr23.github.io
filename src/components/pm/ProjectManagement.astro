@@ -1,0 +1,123 @@
+---
+import { pmStats } from '../../data/pm-stats';
+import BarChart from './BarChart.astro';
+import EpicProgress from './EpicProgress.astro';
+import LineChart from './LineChart.astro';
+import Workflow from './Workflow.astro';
+import { formatDate, formatDuration } from './chart-utils';
+
+const { weekly, totals, epics, repos, generatedAt } = pmStats;
+const weeks = weekly.map((w) => w.week);
+const first = weeks[0];
+const last = weeks[weeks.length - 1];
+---
+
+<section class="pm" aria-labelledby="pm-heading">
+  <h2 id="pm-heading">Project management</h2>
+  <p class="asof">
+    Snapshot of public GitHub data across {repos.length} repositories, generated{' '}
+    <time datetime={generatedAt}>{formatDate(generatedAt)}</time>. Weeks are Monday-start (UTC).
+  </p>
+
+  <dl class="tiles">
+    <div><dt>Issues opened</dt><dd>{totals.issues}</dd></div>
+    <div><dt>Issues closed</dt><dd>{totals.closedIssues}</dd></div>
+    <div><dt>Pull requests merged</dt><dd>{totals.prsMerged}</dd></div>
+    <div><dt>Median time to close</dt><dd>{formatDuration(totals.medianDaysToClose)}</dd></div>
+  </dl>
+
+  <LineChart
+    title="Open issues over time (burndown)"
+    description={`Open issues at the end of each week, from the week of ${first} to the week of ${last}. Now ${totals.openIssues}.`}
+    weeks={weeks}
+    series={[{ label: 'Open issues', values: weekly.map((w) => w.open), color: '--pm-series-1' }]}
+  />
+  <LineChart
+    title="Cumulative issues opened and closed (burnup)"
+    description={`Running totals of issues opened and closed per week. ${totals.issues} opened and ${totals.closedIssues} closed in total.`}
+    weeks={weeks}
+    series={[
+      { label: 'Opened', values: weekly.map((w) => w.cumCreated), color: '--pm-series-1' },
+      { label: 'Closed', values: weekly.map((w) => w.cumClosed), color: '--pm-series-2', dashed: true },
+    ]}
+  />
+  <BarChart
+    title="Issues opened and closed per week"
+    description="Weekly counts of issues opened and issues closed across the five repositories."
+    weeks={weeks}
+    series={[
+      { label: 'Opened', values: weekly.map((w) => w.created), color: '--pm-series-1' },
+      { label: 'Closed', values: weekly.map((w) => w.closed), color: '--pm-series-2' },
+    ]}
+  />
+  <BarChart
+    title="Pull requests merged per week"
+    description={`Weekly count of merged pull requests; ${totals.prsMerged} in total.`}
+    weeks={weeks}
+    series={[{ label: 'Merged', values: weekly.map((w) => w.prsMerged), color: '--pm-series-1' }]}
+  />
+
+  <EpicProgress epics={epics} />
+
+  <table class="repos">
+    <caption>Per repository</caption>
+    <thead>
+      <tr><th scope="col">Repository</th><th scope="col">Issues</th><th scope="col">PRs merged</th><th scope="col">Median to close</th></tr>
+    </thead>
+    <tbody>
+      {repos.map((r) => (
+        <tr>
+          <th scope="row">{r.name}</th>
+          <td>{r.closedIssues}/{r.issues} closed</td>
+          <td>{r.prsMerged}</td>
+          <td>{formatDuration(r.medianDaysToClose)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <Workflow />
+</section>
+
+<style>
+  .pm {
+    color-scheme: light;
+    --pm-surface: #fcfcfb;
+    --pm-text: #0b0b0b;
+    --pm-muted: #52514e;
+    --pm-grid: #e4e3df;
+    --pm-series-1: #2a78d6;
+    --pm-series-2: #eb6834;
+    color: var(--pm-text);
+    background: var(--pm-surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .pm {
+      color-scheme: dark;
+      --pm-surface: #1a1a19;
+      --pm-text: #ffffff;
+      --pm-muted: #c3c2b7;
+      --pm-grid: #383835;
+      --pm-series-1: #3987e5;
+      --pm-series-2: #d95926;
+    }
+  }
+  :global(:root[data-theme='dark']) .pm {
+    color-scheme: dark;
+    --pm-surface: #1a1a19;
+    --pm-text: #ffffff;
+    --pm-muted: #c3c2b7;
+    --pm-grid: #383835;
+    --pm-series-1: #3987e5;
+    --pm-series-2: #d95926;
+  }
+  .asof { color: var(--pm-muted); font-size: 0.875rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 1rem 0 2rem; }
+  .tiles div { border: 1px solid var(--pm-grid); border-radius: 6px; padding: 0.5rem 0.75rem; }
+  dt { font-size: 0.8rem; color: var(--pm-muted); }
+  dd { margin: 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .repos { border-collapse: collapse; width: 100%; font-size: 0.875rem; margin-bottom: 2rem; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 0.25rem; }
+  .repos th, .repos td { text-align: right; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--pm-grid); }
+  .repos th[scope='row'], .repos thead th:first-child { text-align: left; }
+</style>
