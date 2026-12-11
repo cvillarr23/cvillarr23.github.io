@@ -1,8 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { GITHUB_URL } from '../config';
 ---
 
-<Layout title="About">
+<Layout title="About" description="About Conor Villarreal and how to get in touch.">
   <h1>About</h1>
-  <p>Placeholder. Content comes in a later ticket.</p>
+  <p>
+    I’m Conor Villarreal. I build software end to end, from the services to the infrastructure
+    they run on.
+  </p>
+  <h2>Contact</h2>
+  <ul>
+    <li><a href={GITHUB_URL}>GitHub</a></li>
+  </ul>
 </Layout>
