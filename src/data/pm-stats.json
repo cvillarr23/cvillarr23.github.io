@@ -1,0 +1,389 @@
+{
+  "generatedAt": "2026-12-11T22:52:24.260Z",
+  "owner": "cvillarr23",
+  "repos": [
+    {
+      "name": "fantasy-core-pipeline",
+      "issues": 214,
+      "closedIssues": 196,
+      "prsMerged": 259,
+      "medianDaysToClose": 0.6
+    },
+    {
+      "name": "fantasy-web-ui",
+      "issues": 132,
+      "closedIssues": 118,
+      "prsMerged": 163,
+      "medianDaysToClose": 1
+    },
+    {
+      "name": "fantasy-browser-worker",
+      "issues": 101,
+      "closedIssues": 96,
+      "prsMerged": 153,
+      "medianDaysToClose": 0.9
+    },
+    {
+      "name": "fantasy-infra",
+      "issues": 100,
+      "closedIssues": 95,
+      "prsMerged": 167,
+      "medianDaysToClose": 0.7
+    },
+    {
+      "name": "fantasy-project",
+      "issues": 65,
+      "closedIssues": 54,
+      "prsMerged": 53,
+      "medianDaysToClose": 0.8
+    }
+  ],
+  "totals": {
+    "issues": 612,
+    "closedIssues": 559,
+    "openIssues": 53,
+    "prsMerged": 795,
+    "medianDaysToClose": 0.8
+  },
+  "weekly": [
+    {
+      "week": "2026-08-10",
+      "created": 39,
+      "closed": 22,
+      "prsMerged": 32,
+      "cumCreated": 39,
+      "cumClosed": 22,
+      "open": 17
+    },
+    {
+      "week": "2026-08-17",
+      "created": 60,
+      "closed": 53,
+      "prsMerged": 79,
+      "cumCreated": 99,
+      "cumClosed": 75,
+      "open": 24
+    },
+    {
+      "week": "2026-08-24",
+      "created": 40,
+      "closed": 38,
+      "prsMerged": 38,
+      "cumCreated": 139,
+      "cumClosed": 113,
+      "open": 26
+    },
+    {
+      "week": "2026-08-31",
+      "created": 10,
+      "closed": 1,
+      "prsMerged": 0,
+      "cumCreated": 149,
+      "cumClosed": 114,
+      "open": 35
+    },
+    {
+      "week": "2026-09-07",
+      "created": 1,
+      "closed": 4,
+      "prsMerged": 3,
+      "cumCreated": 150,
+      "cumClosed": 118,
+      "open": 32
+    },
+    {
+      "week": "2026-09-14",
+      "created": 28,
+      "closed": 16,
+      "prsMerged": 33,
+      "cumCreated": 178,
+      "cumClosed": 134,
+      "open": 44
+    },
+    {
+      "week": "2026-09-21",
+      "created": 56,
+      "closed": 45,
+      "prsMerged": 58,
+      "cumCreated": 234,
+      "cumClosed": 179,
+      "open": 55
+    },
+    {
+      "week": "2026-09-28",
+      "created": 41,
+      "closed": 46,
+      "prsMerged": 53,
+      "cumCreated": 275,
+      "cumClosed": 225,
+      "open": 50
+    },
+    {
+      "week": "2026-10-05",
+      "created": 92,
+      "closed": 108,
+      "prsMerged": 115,
+      "cumCreated": 367,
+      "cumClosed": 333,
+      "open": 34
+    },
+    {
+      "week": "2026-10-12",
+      "created": 26,
+      "closed": 19,
+      "prsMerged": 98,
+      "cumCreated": 393,
+      "cumClosed": 352,
+      "open": 41
+    },
+    {
+      "week": "2026-10-19",
+      "created": 58,
+      "closed": 32,
+      "prsMerged": 44,
+      "cumCreated": 451,
+      "cumClosed": 384,
+      "open": 67
+    },
+    {
+      "week": "2026-10-26",
+      "created": 50,
+      "closed": 36,
+      "prsMerged": 52,
+      "cumCreated": 501,
+      "cumClosed": 420,
+      "open": 81
+    },
+    {
+      "week": "2026-11-02",
+      "created": 9,
+      "closed": 18,
+      "prsMerged": 21,
+      "cumCreated": 510,
+      "cumClosed": 438,
+      "open": 72
+    },
+    {
+      "week": "2026-11-09",
+      "created": 8,
+      "closed": 3,
+      "prsMerged": 7,
+      "cumCreated": 518,
+      "cumClosed": 441,
+      "open": 77
+    },
+    {
+      "week": "2026-11-16",
+      "created": 34,
+      "closed": 31,
+      "prsMerged": 51,
+      "cumCreated": 552,
+      "cumClosed": 472,
+      "open": 80
+    },
+    {
+      "week": "2026-11-23",
+      "created": 40,
+      "closed": 59,
+      "prsMerged": 75,
+      "cumCreated": 592,
+      "cumClosed": 531,
+      "open": 61
+    },
+    {
+      "week": "2026-11-30",
+      "created": 9,
+      "closed": 15,
+      "prsMerged": 19,
+      "cumCreated": 601,
+      "cumClosed": 546,
+      "open": 55
+    },
+    {
+      "week": "2026-12-07",
+      "created": 11,
+      "closed": 13,
+      "prsMerged": 17,
+      "cumCreated": 612,
+      "cumClosed": 559,
+      "open": 53
+    }
+  ],
+  "epics": [
+    {
+      "number": 3,
+      "title": "Rumor & AI-signal driven roster automation",
+      "state": "closed",
+      "total": 42,
+      "completed": 42
+    },
+    {
+      "number": 4,
+      "title": "Draft-day automation & reliability",
+      "state": "closed",
+      "total": 9,
+      "completed": 9
+    },
+    {
+      "number": 5,
+      "title": "Core API architecture cleanup",
+      "state": "open",
+      "total": 5,
+      "completed": 0
+    },
+    {
+      "number": 6,
+      "title": "Data ingestion & analytics",
+      "state": "closed",
+      "total": 13,
+      "completed": 13
+    },
+    {
+      "number": 7,
+      "title": "Platform reliability & ops",
+      "state": "closed",
+      "total": 20,
+      "completed": 20
+    },
+    {
+      "number": 8,
+      "title": "Conversational assistant",
+      "state": "closed",
+      "total": 3,
+      "completed": 3
+    },
+    {
+      "number": 9,
+      "title": "Console / whole-league UI",
+      "state": "closed",
+      "total": 12,
+      "completed": 12
+    },
+    {
+      "number": 10,
+      "title": "Miscellaneous",
+      "state": "open",
+      "total": 21,
+      "completed": 20
+    },
+    {
+      "number": 11,
+      "title": "Observability: monitors for every automated trigger/cron",
+      "state": "closed",
+      "total": 5,
+      "completed": 5
+    },
+    {
+      "number": 12,
+      "title": "Incoming Trade Proposal Management",
+      "state": "closed",
+      "total": 25,
+      "completed": 25
+    },
+    {
+      "number": 13,
+      "title": "Outgoing Trade Proposal Initiation",
+      "state": "closed",
+      "total": 19,
+      "completed": 18
+    },
+    {
+      "number": 19,
+      "title": "Documentation site (Docusaurus) and public-release readiness",
+      "state": "closed",
+      "total": 33,
+      "completed": 33
+    },
+    {
+      "number": 73,
+      "title": "UI consistency: bring all pages to the Trades redesign standard",
+      "state": "closed",
+      "total": 25,
+      "completed": 25
+    },
+    {
+      "number": 77,
+      "title": "Trade recommendation quality",
+      "state": "closed",
+      "total": 13,
+      "completed": 13
+    },
+    {
+      "number": 79,
+      "title": "Structured logging across services",
+      "state": "closed",
+      "total": 4,
+      "completed": 4
+    },
+    {
+      "number": 81,
+      "title": "Unified job launcher v1",
+      "state": "closed",
+      "total": 35,
+      "completed": 35
+    },
+    {
+      "number": 82,
+      "title": "Unified job launcher v2",
+      "state": "closed",
+      "total": 31,
+      "completed": 31
+    },
+    {
+      "number": 99,
+      "title": "Documentation: web UI component library follow-ups",
+      "state": "open",
+      "total": 9,
+      "completed": 0
+    },
+    {
+      "number": 105,
+      "title": "ESPN market signal: rank / start% / bench% on player cards and in scoring",
+      "state": "open",
+      "total": 10,
+      "completed": 9
+    },
+    {
+      "number": 113,
+      "title": "Live game status and player news",
+      "state": "open",
+      "total": 28,
+      "completed": 27
+    },
+    {
+      "number": 128,
+      "title": "Draft Day 2027",
+      "state": "open",
+      "total": 2,
+      "completed": 0
+    },
+    {
+      "number": 130,
+      "title": "2027 season readiness",
+      "state": "open",
+      "total": 4,
+      "completed": 0
+    },
+    {
+      "number": 132,
+      "title": "Professional external documentation",
+      "state": "open",
+      "total": 1,
+      "completed": 0
+    },
+    {
+      "number": 133,
+      "title": "Demo website",
+      "state": "open",
+      "total": 0,
+      "completed": 0
+    },
+    {
+      "number": 134,
+      "title": "Portfolio page",
+      "state": "open",
+      "total": 5,
+      "completed": 1
+    }
+  ]
+}

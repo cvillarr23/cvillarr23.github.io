@@ -27,6 +27,18 @@ npm run preview  # serve dist/
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check` and `npm run build` on pull requests and pushes to `main`.
 
+## Project-management stats
+
+The fantasy case study shows issue and PR stats for the five `fantasy-*` repos. The data is a committed snapshot, `src/data/pm-stats.json`, and the charts are static SVG rendered at build time by `src/components/pm/ProjectManagement.astro`.
+
+Refreshing the snapshot is a manual step:
+
+```sh
+npm run pm-stats   # uses GITHUB_TOKEN if set, otherwise `gh auth token`
+```
+
+Then review the diff and commit the JSON. The script reads public data only and stores counts, dates and epic titles; the token is never written to disk.
+
 ## Hosting
 
 Cloudflare Pages with Git integration; there is no deploy workflow in this repo. Project settings:
