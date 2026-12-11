@@ -90,7 +90,8 @@ async function fetchRepo(repo) {
   for (const item of all) {
     if (item.pull_request) {
       if (item.pull_request.merged_at) prs.push({ mergedAt: item.pull_request.merged_at });
-    } else {
+    } else if (item.state_reason !== 'not_planned') {
+      // Duplicates and won't-do issues are not delivered work; leave them out of every stat.
       issues.push({ createdAt: item.created_at, closedAt: item.closed_at });
     }
   }

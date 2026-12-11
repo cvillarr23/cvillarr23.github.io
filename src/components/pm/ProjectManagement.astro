@@ -12,11 +12,10 @@ const first = weeks[0];
 const last = weeks[weeks.length - 1];
 ---
 
-<section class="pm" aria-labelledby="pm-heading">
-  <h2 id="pm-heading">Project management</h2>
+<section class="pm">
   <p class="asof">
     Snapshot of public GitHub data across {repos.length} repositories, generated{' '}
-    <time datetime={generatedAt}>{formatDate(generatedAt)}</time>. Weeks are Monday-start (UTC).
+    <time datetime={generatedAt}>{formatDate(generatedAt)}</time>. Weeks are Monday-start (UTC). Excludes issues closed as not planned.
   </p>
 
   <dl class="tiles">
@@ -81,33 +80,21 @@ const last = weeks[weeks.length - 1];
 
 <style>
   .pm {
-    color-scheme: light;
-    --pm-surface: #fcfcfb;
-    --pm-text: #0b0b0b;
-    --pm-muted: #52514e;
-    --pm-grid: #e4e3df;
+    --pm-surface: var(--surface, #fcfcfb);
+    --pm-text: var(--fg, #0b0b0b);
+    --pm-muted: var(--muted, #52514e);
+    --pm-grid: var(--border, #e4e3df);
     --pm-series-1: #2a78d6;
     --pm-series-2: #eb6834;
     color: var(--pm-text);
-    background: var(--pm-surface);
   }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .pm {
-      color-scheme: dark;
-      --pm-surface: #1a1a19;
-      --pm-text: #ffffff;
-      --pm-muted: #c3c2b7;
-      --pm-grid: #383835;
       --pm-series-1: #3987e5;
       --pm-series-2: #d95926;
     }
   }
   :global(:root[data-theme='dark']) .pm {
-    color-scheme: dark;
-    --pm-surface: #1a1a19;
-    --pm-text: #ffffff;
-    --pm-muted: #c3c2b7;
-    --pm-grid: #383835;
     --pm-series-1: #3987e5;
     --pm-series-2: #d95926;
   }

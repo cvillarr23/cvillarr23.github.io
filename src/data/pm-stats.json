@@ -1,130 +1,130 @@
 {
-  "generatedAt": "2026-12-11T22:48:46.005Z",
+  "generatedAt": "2026-12-11T22:52:24.260Z",
   "owner": "cvillarr23",
   "repos": [
     {
       "name": "fantasy-core-pipeline",
-      "issues": 215,
-      "closedIssues": 197,
+      "issues": 214,
+      "closedIssues": 196,
       "prsMerged": 259,
       "medianDaysToClose": 0.6
     },
     {
       "name": "fantasy-web-ui",
-      "issues": 140,
-      "closedIssues": 126,
+      "issues": 132,
+      "closedIssues": 118,
       "prsMerged": 163,
-      "medianDaysToClose": 1.1
+      "medianDaysToClose": 1
     },
     {
       "name": "fantasy-browser-worker",
-      "issues": 106,
-      "closedIssues": 101,
+      "issues": 101,
+      "closedIssues": 96,
       "prsMerged": 153,
       "medianDaysToClose": 0.9
     },
     {
       "name": "fantasy-infra",
-      "issues": 101,
-      "closedIssues": 96,
+      "issues": 100,
+      "closedIssues": 95,
       "prsMerged": 167,
       "medianDaysToClose": 0.7
     },
     {
       "name": "fantasy-project",
-      "issues": 66,
-      "closedIssues": 55,
+      "issues": 65,
+      "closedIssues": 54,
       "prsMerged": 53,
-      "medianDaysToClose": 1
+      "medianDaysToClose": 0.8
     }
   ],
   "totals": {
-    "issues": 628,
-    "closedIssues": 575,
+    "issues": 612,
+    "closedIssues": 559,
     "openIssues": 53,
     "prsMerged": 795,
-    "medianDaysToClose": 0.9
+    "medianDaysToClose": 0.8
   },
   "weekly": [
     {
       "week": "2026-08-10",
-      "created": 40,
+      "created": 39,
       "closed": 22,
       "prsMerged": 32,
-      "cumCreated": 40,
+      "cumCreated": 39,
       "cumClosed": 22,
-      "open": 18
+      "open": 17
     },
     {
       "week": "2026-08-17",
-      "created": 61,
+      "created": 60,
       "closed": 53,
       "prsMerged": 79,
-      "cumCreated": 101,
+      "cumCreated": 99,
       "cumClosed": 75,
-      "open": 26
+      "open": 24
     },
     {
       "week": "2026-08-24",
-      "created": 44,
-      "closed": 39,
+      "created": 40,
+      "closed": 38,
       "prsMerged": 38,
-      "cumCreated": 145,
-      "cumClosed": 114,
-      "open": 31
+      "cumCreated": 139,
+      "cumClosed": 113,
+      "open": 26
     },
     {
       "week": "2026-08-31",
-      "created": 11,
-      "closed": 5,
+      "created": 10,
+      "closed": 1,
       "prsMerged": 0,
-      "cumCreated": 156,
-      "cumClosed": 119,
-      "open": 37
-    },
-    {
-      "week": "2026-09-07",
-      "created": 2,
-      "closed": 4,
-      "prsMerged": 3,
-      "cumCreated": 158,
-      "cumClosed": 123,
+      "cumCreated": 149,
+      "cumClosed": 114,
       "open": 35
     },
     {
+      "week": "2026-09-07",
+      "created": 1,
+      "closed": 4,
+      "prsMerged": 3,
+      "cumCreated": 150,
+      "cumClosed": 118,
+      "open": 32
+    },
+    {
       "week": "2026-09-14",
-      "created": 32,
-      "closed": 17,
+      "created": 28,
+      "closed": 16,
       "prsMerged": 33,
-      "cumCreated": 190,
-      "cumClosed": 140,
-      "open": 50
+      "cumCreated": 178,
+      "cumClosed": 134,
+      "open": 44
     },
     {
       "week": "2026-09-21",
-      "created": 57,
-      "closed": 49,
+      "created": 56,
+      "closed": 45,
       "prsMerged": 58,
-      "cumCreated": 247,
-      "cumClosed": 189,
-      "open": 58
+      "cumCreated": 234,
+      "cumClosed": 179,
+      "open": 55
     },
     {
       "week": "2026-09-28",
       "created": 41,
-      "closed": 47,
+      "closed": 46,
       "prsMerged": 53,
-      "cumCreated": 288,
-      "cumClosed": 236,
-      "open": 52
+      "cumCreated": 275,
+      "cumClosed": 225,
+      "open": 50
     },
     {
       "week": "2026-10-05",
-      "created": 93,
-      "closed": 111,
+      "created": 92,
+      "closed": 108,
       "prsMerged": 115,
-      "cumCreated": 381,
-      "cumClosed": 347,
+      "cumCreated": 367,
+      "cumClosed": 333,
       "open": 34
     },
     {
@@ -132,26 +132,26 @@
       "created": 26,
       "closed": 19,
       "prsMerged": 98,
-      "cumCreated": 407,
-      "cumClosed": 366,
+      "cumCreated": 393,
+      "cumClosed": 352,
       "open": 41
     },
     {
       "week": "2026-10-19",
-      "created": 60,
-      "closed": 33,
+      "created": 58,
+      "closed": 32,
       "prsMerged": 44,
-      "cumCreated": 467,
-      "cumClosed": 399,
-      "open": 68
+      "cumCreated": 451,
+      "cumClosed": 384,
+      "open": 67
     },
     {
       "week": "2026-10-26",
       "created": 50,
-      "closed": 37,
+      "closed": 36,
       "prsMerged": 52,
-      "cumCreated": 517,
-      "cumClosed": 436,
+      "cumCreated": 501,
+      "cumClosed": 420,
       "open": 81
     },
     {
@@ -159,8 +159,8 @@
       "created": 9,
       "closed": 18,
       "prsMerged": 21,
-      "cumCreated": 526,
-      "cumClosed": 454,
+      "cumCreated": 510,
+      "cumClosed": 438,
       "open": 72
     },
     {
@@ -168,8 +168,8 @@
       "created": 8,
       "closed": 3,
       "prsMerged": 7,
-      "cumCreated": 534,
-      "cumClosed": 457,
+      "cumCreated": 518,
+      "cumClosed": 441,
       "open": 77
     },
     {
@@ -177,8 +177,8 @@
       "created": 34,
       "closed": 31,
       "prsMerged": 51,
-      "cumCreated": 568,
-      "cumClosed": 488,
+      "cumCreated": 552,
+      "cumClosed": 472,
       "open": 80
     },
     {
@@ -186,8 +186,8 @@
       "created": 40,
       "closed": 59,
       "prsMerged": 75,
-      "cumCreated": 608,
-      "cumClosed": 547,
+      "cumCreated": 592,
+      "cumClosed": 531,
       "open": 61
     },
     {
@@ -195,8 +195,8 @@
       "created": 9,
       "closed": 15,
       "prsMerged": 19,
-      "cumCreated": 617,
-      "cumClosed": 562,
+      "cumCreated": 601,
+      "cumClosed": 546,
       "open": 55
     },
     {
@@ -204,8 +204,8 @@
       "created": 11,
       "closed": 13,
       "prsMerged": 17,
-      "cumCreated": 628,
-      "cumClosed": 575,
+      "cumCreated": 612,
+      "cumClosed": 559,
       "open": 53
     }
   ],
