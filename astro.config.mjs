@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
+import { SITE_URL } from './src/config.ts';
 
 export default defineConfig({
-  site: 'https://conorvillarreal.com',
+  site: SITE_URL,
   output: 'static',
 });
