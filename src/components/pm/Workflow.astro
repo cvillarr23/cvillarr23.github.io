@@ -1,0 +1,58 @@
+---
+import { GITHUB_URL } from '../../config';
+
+const project = `${GITHUB_URL}/fantasy-project`;
+---
+
+<div class="workflow">
+  <h3>How the work is tracked</h3>
+  <p>
+    Work is tracked in GitHub Issues. Epics live in
+    <a href={project}>fantasy-project</a>; the issues under them can live in any of the five repositories.
+  </p>
+  <ul>
+    <li>
+      <strong>Epics.</strong> An epic is an issue titled <code>[EPIC] &lt;name&gt;</code> with the
+      <code>epic</code> label. Its members are attached as native GitHub sub-issues, across repos.
+      Every issue has exactly one parent epic; small one-offs go under a Miscellaneous epic.
+    </li>
+    <li>
+      <strong>No orphan work.</strong> A check in each repo flags issues without a parent epic with a
+      <code>needs-epic</code> label until one is attached.
+    </li>
+    <li>
+      <strong>Dependencies.</strong> A native <em>blocked by</em> link means an issue cannot start until the
+      blocker closes. A looser "relates to" is just a cross-reference comment such as
+      <code>owner/repo#N</code>.
+    </li>
+    <li>
+      <strong>Picking work.</strong> The next candidate is labelled <code>status/ready</code>, ordered by
+      priority labels. Skip anything with open blockers or an assignee, and self-assign before starting.
+    </li>
+    <li>
+      <strong>Branches and commits.</strong> Branches are named <code>feat/&lt;issue&gt;-&lt;slug&gt;</code>
+      or <code>fix/&lt;issue&gt;-&lt;slug&gt;</code>, with one issue per pull request.
+    </li>
+    <li>
+      <strong>Pull requests.</strong> Every repo's template has four sections: summary, validation,
+      documentation and linked issue. The linked issue must be a closing reference (<code>Fixes #N</code>);
+      a required check fails a PR without one.
+    </li>
+    <li>
+      <strong>Review and merge.</strong> A PR starts as a draft, moves to review once checks are green, and
+      is merged when approved. The merge closes the issue and promotes the next ticket.
+    </li>
+    <li>
+      <strong>Docs ship with code.</strong> Behavior, API, configuration and workflow changes update
+      <code>docs/</code> in the same PR.
+    </li>
+  </ul>
+</div>
+
+<style>
+  .workflow { color: var(--pm-text); }
+  h3 { margin-bottom: 0.5rem; }
+  ul { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+  code { font-size: 0.875em; background: var(--pm-grid); padding: 0.05rem 0.3rem; border-radius: 3px; }
+  a { color: inherit; }
+</style>
