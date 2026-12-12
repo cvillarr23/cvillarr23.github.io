@@ -2,15 +2,15 @@
 // Hand-drawn architecture of the fantasy project: a wide layout for desktop
 // and a stacked layout for phones. Colours come from the theme tokens.
 // Every node and edge is sourced from the fantasy-project docs (overview,
-// integrations) and the browser-worker ESPN notes.
+// integrations, installation, contributing) and the browser-worker ESPN notes.
 const desc =
-  'You sign in to the web UI, which calls the core pipeline API. Core reads and writes Postgres and Redis and publishes each ESPN action to a RabbitMQ queue. KEDA starts one browser-worker Job per queued message. The worker reaches ESPN three ways: REST endpoints for lineups, waivers and IR moves; a Playwright browser for trade offers, the draft-room page and a human-driven login; and the draft-room WebSocket for picks. Every write is re-read, and the worker records the result in Postgres. Core uses the LLM chain (Groq, then Gemini, then Ollama) for chat; the worker uses it for trade notes and rumor digests. Core and the worker send traces to Tempo, joined across the queue by a traceparent; the worker sends logs to Loki; Grafana reads both. Everything runs on Kubernetes with KEDA and OpenBao secrets through External Secrets. GitHub Actions builds images to GHCR, Argo CD Image Updater commits each new digest to fantasy-infra, and Argo CD syncs the Helm chart to the cluster.';
+  'You sign in through oauth2-proxy to the web UI, which calls the core pipeline API. Core ingests players, injuries and projections from Sleeper, play-by-play and schedules from nflverse, and rumor items from RotoWire RSS and Reddit r/fantasyfootball. It reads and writes Redis and Postgres with TimescaleDB and publishes each ESPN action to a RabbitMQ queue. KEDA starts one browser-worker Job per queued message. The worker reaches ESPN three ways: REST endpoints for lineups, waivers and IR moves; a Playwright browser for trade offers, the draft-room page and a human-driven login; and the draft-room WebSocket for picks. Every write is re-read, and the worker records the result in Postgres. Core uses the LLM chain (Groq, then Gemini, then Ollama) for chat; the worker uses it for trade notes and rumor digests. The worker pushes failures and trades to review to your phone through ntfy. Core and the worker send OpenTelemetry traces to Tempo, joined across the queue by a traceparent; the worker sends logs to Loki; Grafana reads both and Postgres. Everything runs on Kubernetes with KEDA and OpenBao secrets through External Secrets. GitHub Actions builds images to GHCR, Argo CD Image Updater commits each new digest to fantasy-infra, and Argo CD syncs the Helm chart and Kustomize overlays to the cluster. Actions also builds the docs site and its Storybook component library.';
 ---
 
 <figure class="arch">
   <svg
     class="wide"
-    viewBox="0 0 1120 690"
+    viewBox="0 0 1240 740"
     role="img"
     aria-labelledby="arch-wide-title arch-wide-desc"
   >
@@ -24,127 +24,155 @@ const desc =
 
     <!-- Delivery lane -->
     <g class="lane">
-    <text class="label strong start" x="110" y="16">Delivery</text>
-    <rect class="tool" x="110" y="26" width="100" height="48" rx="8"></rect>
-    <text class="name" x="160" y="46">GitHub</text>
-    <text class="name" x="160" y="64">Actions</text>
-    <line class="edge" x1="210" y1="50" x2="263" y2="50" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="237" y="42">images</text>
-    <rect class="tool" x="265" y="26" width="70" height="48" rx="8"></rect>
-    <text class="name" x="300" y="55">GHCR</text>
-    <line class="edge" x1="335" y1="50" x2="388" y2="50" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="361" y="42">digest</text>
-    <rect class="tool" x="390" y="26" width="130" height="48" rx="8"></rect>
-    <text class="name" x="455" y="46">Argo CD</text>
-    <text class="name" x="455" y="64">Image Updater</text>
-    <line class="edge" x1="520" y1="50" x2="573" y2="50" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="546" y="42">pin</text>
-    <rect class="tool" x="575" y="26" width="115" height="48" rx="8"></rect>
-    <text class="name" x="632" y="55">fantasy-infra</text>
-    <line class="edge" x1="690" y1="50" x2="718" y2="50" marker-end="url(#arch-wide-arrow)"></line>
-    <rect class="tool" x="720" y="26" width="80" height="48" rx="8"></rect>
-    <text class="name" x="760" y="55">Argo CD</text>
-    <line class="edge" x1="760" y1="74" x2="760" y2="106" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label start" x="770" y="96">syncs Helm chart</text>
+      <text class="label strong start" x="230" y="16">Delivery</text>
+      <rect class="tool" x="230" y="26" width="100" height="48" rx="8"></rect>
+      <text class="name" x="280" y="46">GitHub</text>
+      <text class="name" x="280" y="64">Actions</text>
+      <line class="edge" x1="330" y1="50" x2="383" y2="50" marker-end="url(#arch-wide-arrow)"></line>
+      <text class="label" x="357" y="42">images</text>
+      <rect class="tool" x="385" y="26" width="70" height="48" rx="8"></rect>
+      <text class="name" x="420" y="55">GHCR</text>
+      <line class="edge" x1="455" y1="50" x2="508" y2="50" marker-end="url(#arch-wide-arrow)"></line>
+      <text class="label" x="482" y="42">digest</text>
+      <rect class="tool" x="510" y="26" width="130" height="48" rx="8"></rect>
+      <text class="name" x="575" y="46">Argo CD</text>
+      <text class="name" x="575" y="64">Image Updater</text>
+      <line class="edge" x1="640" y1="50" x2="693" y2="50" marker-end="url(#arch-wide-arrow)"></line>
+      <text class="label" x="667" y="42">pin</text>
+      <rect class="tool" x="695" y="26" width="115" height="48" rx="8"></rect>
+      <text class="name" x="752" y="55">fantasy-infra</text>
+      <line class="edge" x1="810" y1="50" x2="838" y2="50" marker-end="url(#arch-wide-arrow)"></line>
+      <rect class="tool" x="840" y="26" width="80" height="48" rx="8"></rect>
+      <text class="name" x="880" y="55">Argo CD</text>
+      <line class="edge" x1="880" y1="74" x2="880" y2="106" marker-end="url(#arch-wide-arrow)"></line>
+      <text class="label end" x="872" y="88">syncs Helm chart</text>
+      <text class="label end" x="872" y="102">and Kustomize overlays</text>
+      <text class="label start" x="230" y="96">Actions also builds the docs site and its Storybook component library</text>
     </g>
 
     <!-- Cluster -->
-    <rect class="platform" x="110" y="108" width="680" height="562" rx="10"></rect>
-    <text class="sub" x="450" y="654">Kubernetes · KEDA · OpenBao secrets via External Secrets</text>
+    <rect class="platform" x="230" y="108" width="720" height="612" rx="10"></rect>
+    <text class="sub" x="590" y="706">Kubernetes · KEDA · OpenBao secrets via External Secrets</text>
 
-    <!-- Request path -->
-    <rect class="actor" x="10" y="152" width="80" height="56" rx="28"></rect>
-    <text x="50" y="177">You</text>
-    <text class="sub" x="50" y="196">HTTPS</text>
-    <line class="edge" x1="90" y1="180" x2="128" y2="180" marker-end="url(#arch-wide-arrow)"></line>
+    <!-- You and the request path -->
+    <rect class="actor" x="50" y="158" width="100" height="56" rx="28"></rect>
+    <text x="100" y="191">You</text>
+    <line class="edge" x1="150" y1="186" x2="238" y2="186" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label" x="190" y="178">HTTPS</text>
 
-    <rect class="service" x="130" y="150" width="130" height="60" rx="8"></rect>
-    <text class="name" x="195" y="175">Web UI</text>
-    <text class="sub" x="195" y="197">React + nginx</text>
+    <rect class="service" x="240" y="158" width="140" height="56" rx="8"></rect>
+    <text class="name" x="310" y="182">oauth2-proxy</text>
+    <text class="sub" x="310" y="202">sign-in</text>
+    <line class="edge" x1="380" y1="186" x2="408" y2="186" marker-end="url(#arch-wide-arrow)"></line>
 
-    <line class="edge" x1="260" y1="180" x2="318" y2="180" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="289" y="171">/v1/*</text>
+    <rect class="service" x="410" y="150" width="120" height="64" rx="8"></rect>
+    <text class="name" x="470" y="176">Web UI</text>
+    <text class="sub" x="470" y="200">React + nginx</text>
+    <line class="edge" x1="530" y1="186" x2="578" y2="186" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label" x="554" y="178">/v1/*</text>
 
-    <rect class="service" x="320" y="140" width="200" height="96" rx="8"></rect>
-    <text class="name" x="420" y="170">Core pipeline</text>
-    <text class="sub" x="420" y="194">FastAPI API</text>
-    <text class="sub" x="420" y="216">solvers · job launcher</text>
+    <rect class="service" x="580" y="136" width="200" height="108" rx="8"></rect>
+    <text class="name" x="680" y="166">Core pipeline</text>
+    <text class="sub" x="680" y="190">FastAPI API</text>
+    <text class="sub" x="680" y="212">solvers · job launcher</text>
 
-    <line class="edge" x1="520" y1="200" x2="588" y2="200" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="554" y="192">queues</text>
-
-    <rect class="store" x="590" y="172" width="120" height="50" rx="8"></rect>
-    <text x="650" y="202">RabbitMQ</text>
-
-    <line class="edge" x1="650" y1="222" x2="650" y2="278" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label end" x="640" y="246">KEDA: one Job</text>
-    <text class="label end" x="640" y="262">per message</text>
+    <!-- Data sources -->
+    <text class="label strong start" x="10" y="272">Data sources</text>
+    <rect class="actor" x="10" y="282" width="180" height="70" rx="12"></rect>
+    <text class="name" x="100" y="302">Sleeper</text>
+    <text class="sub" x="100" y="322">players, injuries,</text>
+    <text class="sub" x="100" y="340">projections</text>
+    <rect class="actor" x="10" y="366" width="180" height="56" rx="12"></rect>
+    <text class="name" x="100" y="386">nflverse</text>
+    <text class="sub" x="100" y="408">play-by-play, schedule</text>
+    <rect class="actor" x="10" y="436" width="180" height="46" rx="12"></rect>
+    <text class="name" x="100" y="456">RotoWire RSS</text>
+    <text class="sub" x="100" y="474">rumor feed</text>
+    <rect class="actor" x="10" y="496" width="180" height="46" rx="12"></rect>
+    <text class="name" x="100" y="516">Reddit</text>
+    <text class="sub" x="100" y="534">r/fantasyfootball</text>
+    <line class="edge" x1="190" y1="317" x2="210" y2="317"></line>
+    <line class="edge" x1="190" y1="394" x2="210" y2="394"></line>
+    <line class="edge" x1="190" y1="459" x2="210" y2="459"></line>
+    <polyline class="edge" points="190,519 210,519 210,228 578,228" marker-end="url(#arch-wide-arrow)"></polyline>
+    <text class="label" x="400" y="246">players, stats, news</text>
 
     <!-- Stores -->
-    <line class="edge" x1="360" y1="236" x2="360" y2="288" marker-end="url(#arch-wide-arrow)"></line>
-    <line class="edge" x1="470" y1="236" x2="470" y2="288" marker-end="url(#arch-wide-arrow)"></line>
-    <rect class="store" x="320" y="290" width="80" height="50" rx="8"></rect>
-    <text x="360" y="320">Redis</text>
-    <rect class="store" x="430" y="290" width="80" height="50" rx="8"></rect>
-    <text x="470" y="320">Postgres</text>
+    <line class="edge" x1="780" y1="161" x2="798" y2="161" marker-end="url(#arch-wide-arrow)"></line>
+    <line class="edge" x1="780" y1="222" x2="798" y2="222" marker-end="url(#arch-wide-arrow)"></line>
+    <rect class="store" x="800" y="140" width="120" height="42" rx="8"></rect>
+    <text x="860" y="166">Redis</text>
+    <rect class="store" x="800" y="194" width="120" height="56" rx="8"></rect>
+    <text x="860" y="216">Postgres</text>
+    <text class="sub" x="860" y="238">+ TimescaleDB</text>
 
-    <!-- Worker -->
-    <rect class="service" x="560" y="280" width="210" height="130" rx="8"></rect>
-    <text class="name" x="665" y="322">Browser worker</text>
-    <text class="sub" x="665" y="346">Node.js automation bots</text>
-    <text class="sub" x="665" y="368">Playwright Chromium</text>
+    <!-- Queue and worker -->
+    <line class="edge" x1="680" y1="244" x2="680" y2="294" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label start" x="692" y="274">queues</text>
+    <rect class="store" x="620" y="296" width="120" height="46" rx="8"></rect>
+    <text x="680" y="325">RabbitMQ</text>
+    <line class="edge" x1="680" y1="342" x2="680" y2="398" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label start" x="692" y="364">KEDA: one Job</text>
+    <text class="label start" x="692" y="380">per message</text>
 
-    <line class="edge" x1="560" y1="315" x2="512" y2="315" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="535" y="334">result</text>
+    <rect class="service" x="560" y="400" width="180" height="190" rx="8"></rect>
+    <text class="name" x="650" y="446">Browser worker</text>
+    <text class="sub" x="650" y="470">Node.js automation bots</text>
+    <text class="sub" x="650" y="492">Playwright Chromium</text>
 
-    <!-- ESPN: three paths -->
-    <line class="edge" x1="770" y1="310" x2="998" y2="310" marker-start="url(#arch-wide-arrow)" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label strong start" x="800" y="290">REST endpoints</text>
-    <text class="label start" x="800" y="304">lineups, waivers, IR</text>
-    <line class="edge" x1="770" y1="355" x2="998" y2="355" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label strong start" x="800" y="335">Playwright browser</text>
-    <text class="label start" x="800" y="349">trades, draft DOM, login</text>
-    <line class="edge" x1="770" y1="400" x2="998" y2="400" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label strong start" x="800" y="380">Draft-room WebSocket</text>
-    <text class="label start" x="800" y="394">draft picks</text>
+    <polyline class="edge" points="740,420 860,420 860,252" marker-end="url(#arch-wide-arrow)"></polyline>
+    <text class="label start" x="868" y="340">result</text>
 
-    <rect class="actor" x="1000" y="262" width="110" height="158" rx="12"></rect>
-    <text class="name" x="1055" y="326">ESPN</text>
-    <text class="sub" x="1055" y="350">every write</text>
-    <text class="sub" x="1055" y="368">is re-read</text>
+    <!-- External services -->
+    <text class="label strong start" x="1005" y="258">External services</text>
+    <rect class="actor" x="1005" y="270" width="230" height="60" rx="12"></rect>
+    <text class="name" x="1120" y="294">LLM chain</text>
+    <text class="sub" x="1120" y="316">Groq → Gemini → Ollama</text>
+    <polyline class="edge" points="760,136 760,124 985,124 985,290 1003,290" marker-end="url(#arch-wide-arrow)"></polyline>
+    <text class="label start" x="993" y="210">chat</text>
+    <polyline class="edge" points="740,440 970,440 970,312 1003,312" marker-end="url(#arch-wide-arrow)"></polyline>
+    <text class="label start" x="752" y="434">trade notes, rumor digest</text>
 
-    <!-- LLM chain -->
-    <rect class="actor" x="1000" y="130" width="110" height="90" rx="12"></rect>
-    <text class="name" x="1055" y="156">LLM chain</text>
-    <text class="sub" x="1055" y="180">Groq → Gemini</text>
-    <text class="sub" x="1055" y="200">→ Ollama</text>
-    <line class="edge" x1="520" y1="150" x2="998" y2="150" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label" x="900" y="142">chat</text>
-    <polyline class="edge" points="740,280 740,200 998,200" marker-end="url(#arch-wide-arrow)"></polyline>
-    <text class="label" x="885" y="192">trade notes, rumor digest</text>
+    <line class="edge" x1="740" y1="490" x2="1003" y2="490" marker-start="url(#arch-wide-arrow)" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label strong start" x="752" y="470">REST endpoints</text>
+    <text class="label start" x="752" y="484">lineups, waivers, IR</text>
+    <line class="edge" x1="740" y1="530" x2="1003" y2="530" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label strong start" x="752" y="510">Playwright browser</text>
+    <text class="label start" x="752" y="524">trades, draft DOM, login</text>
+    <line class="edge" x1="740" y1="570" x2="1003" y2="570" marker-end="url(#arch-wide-arrow)"></line>
+    <text class="label strong start" x="752" y="550">Draft-room WebSocket</text>
+    <text class="label start" x="752" y="564">draft picks</text>
+    <rect class="actor" x="1005" y="455" width="230" height="135" rx="12"></rect>
+    <text class="name" x="1120" y="512">ESPN</text>
+    <text class="sub" x="1120" y="536">every write is re-read</text>
+
+    <polyline class="edge" points="720,590 720,640 1003,640" marker-end="url(#arch-wide-arrow)"></polyline>
+    <text class="label start" x="752" y="632">failures, trades to review</text>
+    <rect class="actor" x="1005" y="612" width="230" height="56" rx="12"></rect>
+    <text class="name" x="1120" y="634">ntfy</text>
+    <text class="sub" x="1120" y="656">push to your phone</text>
 
     <!-- Observability -->
-    <polyline class="edge telemetry" points="320,226 300,226 300,493 328,493" marker-end="url(#arch-wide-arrow)"></polyline>
-    <polyline class="edge telemetry" points="600,410 600,440 390,440 390,468" marker-end="url(#arch-wide-arrow)"></polyline>
-    <text class="label start" x="400" y="432">traces, joined by traceparent</text>
-    <line class="edge telemetry" x1="650" y1="410" x2="650" y2="468" marker-end="url(#arch-wide-arrow)"></line>
-    <text class="label start" x="658" y="456">logs</text>
-
-    <rect class="store" x="330" y="470" width="120" height="46" rx="8"></rect>
-    <text class="name" x="390" y="498">Tempo</text>
-    <rect class="store" x="560" y="470" width="120" height="46" rx="8"></rect>
-    <text class="name" x="620" y="498">Loki</text>
-
-    <line class="edge" x1="390" y1="516" x2="390" y2="568" marker-end="url(#arch-wide-arrow)"></line>
-    <line class="edge" x1="620" y1="516" x2="620" y2="568" marker-end="url(#arch-wide-arrow)"></line>
-    <rect class="store" x="360" y="570" width="300" height="52" rx="8"></rect>
-    <text class="name" x="510" y="592">Grafana</text>
-    <text class="sub" x="510" y="611">dashboards and alerts</text>
+    <polyline class="edge telemetry" points="600,244 600,390 320,390 320,428" marker-end="url(#arch-wide-arrow)"></polyline>
+    <line class="edge telemetry" x1="575" y1="400" x2="575" y2="390"></line>
+    <text class="label start" x="330" y="383">OpenTelemetry traces · traceparent</text>
+    <line class="edge telemetry" x1="560" y1="453" x2="547" y2="453" marker-end="url(#arch-wide-arrow)"></line>
+    <rect class="store" x="250" y="430" width="140" height="46" rx="8"></rect>
+    <text class="name" x="320" y="458">Tempo</text>
+    <rect class="store" x="410" y="430" width="135" height="46" rx="8"></rect>
+    <text class="name" x="477" y="450">Loki</text>
+    <text class="sub" x="477" y="468">worker logs</text>
+    <line class="edge" x1="320" y1="476" x2="320" y2="558" marker-end="url(#arch-wide-arrow)"></line>
+    <line class="edge" x1="477" y1="476" x2="477" y2="558" marker-end="url(#arch-wide-arrow)"></line>
+    <rect class="store" x="250" y="560" width="295" height="60" rx="8"></rect>
+    <text class="name" x="397" y="580">Grafana</text>
+    <text class="sub" x="397" y="598">dashboards and alerts</text>
+    <text class="sub" x="397" y="614">also reads Postgres (read-only)</text>
   </svg>
 
   <svg
     class="narrow"
-    viewBox="0 0 360 1296"
+    viewBox="0 0 360 1584"
     role="img"
     aria-labelledby="arch-narrow-title arch-narrow-desc"
   >
@@ -156,131 +184,162 @@ const desc =
       </marker>
     </defs>
 
-    <rect class="actor" x="130" y="10" width="100" height="40" rx="20"></rect>
-    <text x="180" y="35">You</text>
+    <rect class="actor" x="10" y="10" width="80" height="46" rx="23"></rect>
+    <text x="50" y="38">You</text>
+    <line class="edge" x1="90" y1="33" x2="148" y2="33" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label" x="119" y="25">HTTPS</text>
+    <rect class="service" x="150" y="10" width="200" height="46" rx="8"></rect>
+    <text class="name" x="250" y="30">oauth2-proxy</text>
+    <text class="sub" x="250" y="48">sign-in</text>
+    <line class="edge" x1="250" y1="56" x2="250" y2="84" marker-end="url(#arch-narrow-arrow)"></line>
+    <rect class="service" x="150" y="86" width="200" height="50" rx="8"></rect>
+    <text class="name" x="250" y="107">Web UI</text>
+    <text class="sub" x="250" y="126">React + nginx</text>
 
-    <line class="edge" x1="180" y1="50" x2="180" y2="88" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="192" y="74">HTTPS</text>
+    <!-- Data sources -->
+    <text class="label strong start" x="10" y="76">Data sources</text>
+    <rect class="actor" x="10" y="84" width="120" height="56" rx="10"></rect>
+    <text class="name" x="70" y="102">Sleeper</text>
+    <text class="sub" x="70" y="118">players, injuries,</text>
+    <text class="sub" x="70" y="132">projections</text>
+    <rect class="actor" x="10" y="150" width="120" height="56" rx="10"></rect>
+    <text class="name" x="70" y="168">nflverse</text>
+    <text class="sub" x="70" y="184">play-by-play,</text>
+    <text class="sub" x="70" y="198">schedule</text>
+    <rect class="actor" x="10" y="216" width="120" height="44" rx="10"></rect>
+    <text class="name" x="70" y="234">RotoWire RSS</text>
+    <text class="sub" x="70" y="252">rumor feed</text>
+    <rect class="actor" x="10" y="270" width="120" height="44" rx="10"></rect>
+    <text class="name" x="70" y="288">Reddit</text>
+    <text class="sub" x="70" y="306">r/fantasyfootball</text>
+    <line class="edge" x1="130" y1="112" x2="140" y2="112"></line>
+    <line class="edge" x1="130" y1="178" x2="140" y2="178"></line>
+    <line class="edge" x1="130" y1="238" x2="140" y2="238"></line>
+    <line class="edge" x1="130" y1="292" x2="140" y2="292"></line>
+    <line class="edge" x1="140" y1="112" x2="140" y2="348" marker-end="url(#arch-narrow-arrow)"></line>
 
-    <rect class="service" x="80" y="90" width="200" height="56" rx="8"></rect>
-    <text class="name" x="180" y="114">Web UI</text>
-    <text class="sub" x="180" y="134">React + nginx</text>
+    <line class="edge" x1="200" y1="136" x2="200" y2="348" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label start" x="208" y="250">/v1/*</text>
 
-    <line class="edge" x1="180" y1="146" x2="180" y2="184" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="192" y="170">/v1/*</text>
+    <rect class="service" x="10" y="350" width="210" height="94" rx="8"></rect>
+    <text class="name" x="115" y="376">Core pipeline</text>
+    <text class="sub" x="115" y="400">FastAPI API</text>
+    <text class="sub" x="115" y="422">solvers · job launcher</text>
 
-    <rect class="service" x="10" y="186" width="210" height="94" rx="8"></rect>
-    <text class="name" x="115" y="214">Core pipeline</text>
-    <text class="sub" x="115" y="238">FastAPI API</text>
-    <text class="sub" x="115" y="260">solvers · job launcher</text>
-
-    <line class="edge" x1="220" y1="206" x2="268" y2="206" marker-end="url(#arch-narrow-arrow)"></line>
-    <line class="edge" x1="220" y1="260" x2="268" y2="260" marker-end="url(#arch-narrow-arrow)"></line>
-    <rect class="store" x="270" y="186" width="80" height="40" rx="8"></rect>
-    <text x="310" y="211">Redis</text>
-    <rect class="store" x="270" y="240" width="80" height="40" rx="8"></rect>
-    <text x="310" y="265">Postgres</text>
+    <line class="edge" x1="220" y1="370" x2="248" y2="370" marker-end="url(#arch-narrow-arrow)"></line>
+    <line class="edge" x1="220" y1="425" x2="248" y2="425" marker-end="url(#arch-narrow-arrow)"></line>
+    <rect class="store" x="250" y="350" width="100" height="40" rx="8"></rect>
+    <text x="300" y="375">Redis</text>
+    <rect class="store" x="250" y="400" width="100" height="50" rx="8"></rect>
+    <text x="300" y="420">Postgres</text>
+    <text class="sub" x="300" y="438">+ TimescaleDB</text>
 
     <!-- LLM chain -->
-    <polyline class="edge" points="205,280 205,365 238,365" marker-end="url(#arch-narrow-arrow)"></polyline>
-    <text class="label start" x="212" y="302">chat</text>
-    <rect class="actor" x="240" y="320" width="90" height="90" rx="12"></rect>
-    <text class="name" x="285" y="342">LLM chain</text>
-    <text class="sub" x="285" y="362">Groq →</text>
-    <text class="sub" x="285" y="380">Gemini →</text>
-    <text class="sub" x="285" y="398">Ollama</text>
+    <polyline class="edge" points="205,444 205,529 238,529" marker-end="url(#arch-narrow-arrow)"></polyline>
+    <text class="label start" x="212" y="466">chat</text>
+    <rect class="actor" x="240" y="484" width="90" height="90" rx="12"></rect>
+    <text class="name" x="285" y="506">LLM chain</text>
+    <text class="sub" x="285" y="526">Groq →</text>
+    <text class="sub" x="285" y="544">Gemini →</text>
+    <text class="sub" x="285" y="562">Ollama</text>
 
-    <line class="edge" x1="115" y1="280" x2="115" y2="328" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="127" y="309">queues</text>
+    <line class="edge" x1="115" y1="444" x2="115" y2="492" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label start" x="127" y="473">queues</text>
+    <rect class="store" x="40" y="494" width="150" height="46" rx="8"></rect>
+    <text x="115" y="522">RabbitMQ</text>
+    <line class="edge" x1="115" y1="540" x2="115" y2="610" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label start" x="127" y="568">KEDA: one Job</text>
+    <text class="label start" x="127" y="584">per message</text>
 
-    <rect class="store" x="40" y="330" width="150" height="46" rx="8"></rect>
-    <text x="115" y="358">RabbitMQ</text>
+    <rect class="service" x="10" y="612" width="210" height="82" rx="8"></rect>
+    <text class="name" x="115" y="636">Browser worker</text>
+    <text class="sub" x="115" y="658">Node.js automation bots</text>
+    <text class="sub" x="115" y="678">Playwright Chromium</text>
 
-    <line class="edge" x1="115" y1="376" x2="115" y2="446" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="127" y="404">KEDA: one Job</text>
-    <text class="label start" x="127" y="420">per message</text>
+    <polyline class="edge" points="220,634 320,634 320,576" marker-end="url(#arch-narrow-arrow)"></polyline>
+    <text class="label start" x="228" y="596">trade notes,</text>
+    <text class="label start" x="228" y="612">rumor digest</text>
+    <polyline class="edge" points="220,676 345,676 345,452" marker-end="url(#arch-narrow-arrow)"></polyline>
+    <text class="label end" x="338" y="666">result</text>
 
-    <rect class="service" x="10" y="448" width="210" height="82" rx="8"></rect>
-    <text class="name" x="115" y="472">Browser worker</text>
-    <text class="sub" x="115" y="494">Node.js automation bots</text>
-    <text class="sub" x="115" y="514">Playwright Chromium</text>
+    <!-- Worker's outbound paths off one trunk -->
+    <line class="edge" x1="200" y1="694" x2="200" y2="879"></line>
+    <line class="edge" x1="200" y1="739" x2="268" y2="739" marker-start="url(#arch-narrow-arrow)" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label strong start" x="10" y="735">REST endpoints</text>
+    <text class="label start" x="10" y="751">lineups, waivers, IR</text>
+    <line class="edge" x1="200" y1="779" x2="268" y2="779" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label strong start" x="10" y="775">Playwright browser</text>
+    <text class="label start" x="10" y="791">trades, draft DOM, login</text>
+    <line class="edge" x1="200" y1="819" x2="268" y2="819" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label strong start" x="10" y="815">Draft-room WebSocket</text>
+    <text class="label start" x="10" y="831">draft picks</text>
+    <rect class="actor" x="270" y="716" width="80" height="124" rx="12"></rect>
+    <text class="name" x="310" y="768">ESPN</text>
+    <text class="sub" x="310" y="790">every write</text>
+    <text class="sub" x="310" y="806">is re-read</text>
 
-    <polyline class="edge" points="220,470 320,470 320,412" marker-end="url(#arch-narrow-arrow)"></polyline>
-    <text class="label start" x="228" y="432">trade notes,</text>
-    <text class="label start" x="228" y="448">rumor digest</text>
-
-    <polyline class="edge" points="220,512 345,512 345,282" marker-end="url(#arch-narrow-arrow)"></polyline>
-    <text class="label end" x="338" y="502">result</text>
-
-    <!-- ESPN: three paths off one trunk -->
-    <line class="edge" x1="200" y1="530" x2="200" y2="655"></line>
-    <line class="edge" x1="200" y1="575" x2="268" y2="575" marker-start="url(#arch-narrow-arrow)" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label strong start" x="10" y="571">REST endpoints</text>
-    <text class="label start" x="10" y="587">lineups, waivers, IR</text>
-    <line class="edge" x1="200" y1="615" x2="268" y2="615" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label strong start" x="10" y="611">Playwright browser</text>
-    <text class="label start" x="10" y="627">trades, draft DOM, login</text>
-    <line class="edge" x1="200" y1="655" x2="268" y2="655" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label strong start" x="10" y="651">Draft-room WebSocket</text>
-    <text class="label start" x="10" y="667">draft picks</text>
-
-    <rect class="actor" x="270" y="552" width="80" height="124" rx="12"></rect>
-    <text class="name" x="310" y="604">ESPN</text>
-    <text class="sub" x="310" y="626">every write</text>
-    <text class="sub" x="310" y="642">is re-read</text>
+    <line class="edge" x1="200" y1="879" x2="268" y2="879" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label strong start" x="10" y="875">Push alerts</text>
+    <text class="label start" x="10" y="891">failures, trades to review</text>
+    <rect class="actor" x="270" y="856" width="80" height="46" rx="12"></rect>
+    <text class="name" x="310" y="876">ntfy</text>
+    <text class="sub" x="310" y="894">your phone</text>
 
     <!-- Observability -->
-    <line class="edge telemetry" x1="30" y1="694" x2="30" y2="728" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="40" y="712">traces: core, worker</text>
-    <line class="edge telemetry" x1="220" y1="694" x2="220" y2="728" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="230" y="712">worker logs</text>
+    <line class="edge telemetry" x1="90" y1="920" x2="90" y2="954" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label start" x="100" y="940">OpenTelemetry traces</text>
+    <line class="edge telemetry" x1="275" y1="920" x2="275" y2="954" marker-end="url(#arch-narrow-arrow)"></line>
+    <text class="label start" x="285" y="940">logs</text>
+    <rect class="store" x="10" y="956" width="160" height="60" rx="8"></rect>
+    <text class="name" x="90" y="976">Tempo</text>
+    <text class="sub" x="90" y="994">core and worker</text>
+    <text class="sub" x="90" y="1010">joined by traceparent</text>
+    <rect class="store" x="200" y="956" width="150" height="60" rx="8"></rect>
+    <text class="name" x="275" y="976">Loki</text>
+    <text class="sub" x="275" y="994">worker logs</text>
+    <text class="sub" x="275" y="1010">tracking id, trace id</text>
+    <line class="edge" x1="90" y1="1016" x2="90" y2="1054" marker-end="url(#arch-narrow-arrow)"></line>
+    <line class="edge" x1="275" y1="1016" x2="275" y2="1054" marker-end="url(#arch-narrow-arrow)"></line>
+    <rect class="store" x="10" y="1056" width="340" height="60" rx="8"></rect>
+    <text class="name" x="180" y="1076">Grafana</text>
+    <text class="sub" x="180" y="1094">dashboards and alerts</text>
+    <text class="sub" x="180" y="1110">also reads Postgres (read-only)</text>
 
-    <rect class="store" x="10" y="730" width="160" height="50" rx="8"></rect>
-    <text class="name" x="90" y="752">Tempo</text>
-    <text class="sub" x="90" y="770">joined by traceparent</text>
-    <rect class="store" x="200" y="730" width="150" height="50" rx="8"></rect>
-    <text class="name" x="275" y="752">Loki</text>
-    <text class="sub" x="275" y="770">tracking id, trace id</text>
-
-    <line class="edge" x1="90" y1="780" x2="90" y2="818" marker-end="url(#arch-narrow-arrow)"></line>
-    <line class="edge" x1="275" y1="780" x2="275" y2="818" marker-end="url(#arch-narrow-arrow)"></line>
-    <rect class="store" x="10" y="820" width="340" height="46" rx="8"></rect>
-    <text class="name" x="180" y="840">Grafana</text>
-    <text class="sub" x="180" y="858">dashboards and alerts</text>
-
-    <rect class="platform" x="10" y="884" width="340" height="56" rx="8"></rect>
-    <text class="name" x="180" y="907">Kubernetes</text>
-    <text class="sub" x="180" y="927">KEDA · OpenBao via External Secrets</text>
+    <rect class="platform" x="10" y="1132" width="340" height="56" rx="8"></rect>
+    <text class="name" x="180" y="1155">Kubernetes</text>
+    <text class="sub" x="180" y="1175">KEDA · OpenBao via External Secrets</text>
 
     <!-- Delivery -->
     <g class="lane">
-    <text class="label strong start" x="10" y="974">Delivery</text>
-    <rect class="tool" x="10" y="984" width="220" height="36" rx="8"></rect>
-    <text class="name" x="120" y="1007">GitHub Actions</text>
-    <line class="edge" x1="120" y1="1020" x2="120" y2="1048" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="130" y="1039">builds images</text>
-    <rect class="tool" x="10" y="1050" width="220" height="36" rx="8"></rect>
-    <text class="name" x="120" y="1073">GHCR</text>
-    <line class="edge" x1="120" y1="1086" x2="120" y2="1114" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="130" y="1105">new digest</text>
-    <rect class="tool" x="10" y="1116" width="220" height="36" rx="8"></rect>
-    <text class="name" x="120" y="1139">Argo CD Image Updater</text>
-    <line class="edge" x1="120" y1="1152" x2="120" y2="1180" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="130" y="1171">commits the pin</text>
-    <rect class="tool" x="10" y="1182" width="220" height="36" rx="8"></rect>
-    <text class="name" x="120" y="1205">fantasy-infra</text>
-    <line class="edge" x1="120" y1="1218" x2="120" y2="1246" marker-end="url(#arch-narrow-arrow)"></line>
-    <text class="label start" x="130" y="1237">Helm chart</text>
-    <rect class="tool" x="10" y="1248" width="220" height="36" rx="8"></rect>
-    <text class="name" x="120" y="1271">Argo CD</text>
-    <polyline class="edge" points="230,1266 330,1266 330,942" marker-end="url(#arch-narrow-arrow)"></polyline>
-    <text class="label end" x="322" y="1258">syncs</text>
+      <text class="label strong start" x="10" y="1222">Delivery</text>
+      <rect class="tool" x="10" y="1232" width="220" height="36" rx="8"></rect>
+      <text class="name" x="120" y="1255">GitHub Actions</text>
+      <line class="edge" x1="120" y1="1268" x2="120" y2="1296" marker-end="url(#arch-narrow-arrow)"></line>
+      <text class="label start" x="130" y="1287">builds images</text>
+      <rect class="tool" x="10" y="1298" width="220" height="36" rx="8"></rect>
+      <text class="name" x="120" y="1321">GHCR</text>
+      <line class="edge" x1="120" y1="1334" x2="120" y2="1362" marker-end="url(#arch-narrow-arrow)"></line>
+      <text class="label start" x="130" y="1353">new digest</text>
+      <rect class="tool" x="10" y="1364" width="220" height="36" rx="8"></rect>
+      <text class="name" x="120" y="1387">Argo CD Image Updater</text>
+      <line class="edge" x1="120" y1="1400" x2="120" y2="1428" marker-end="url(#arch-narrow-arrow)"></line>
+      <text class="label start" x="130" y="1419">commits the pin</text>
+      <rect class="tool" x="10" y="1430" width="220" height="36" rx="8"></rect>
+      <text class="name" x="120" y="1453">fantasy-infra</text>
+      <line class="edge" x1="120" y1="1466" x2="120" y2="1494" marker-end="url(#arch-narrow-arrow)"></line>
+      <text class="label start" x="130" y="1485">Helm chart, Kustomize</text>
+      <rect class="tool" x="10" y="1496" width="220" height="36" rx="8"></rect>
+      <text class="name" x="120" y="1519">Argo CD</text>
+      <polyline class="edge" points="230,1514 330,1514 330,1190" marker-end="url(#arch-narrow-arrow)"></polyline>
+      <text class="label end" x="322" y="1506">syncs</text>
+      <text class="label start" x="10" y="1556">Actions also builds the docs site</text>
+      <text class="label start" x="10" y="1572">and its Storybook component library.</text>
     </g>
   </svg>
   <figcaption>
-    Core decides and publishes; the worker acts on ESPN and re-reads every write. Dashed lines carry
-    telemetry. A merged pull request reaches the cluster through the delivery lane with no manual
-    deploy step.
+    Data sources feed core on the left; external services the worker talks to sit on the right.
+    Dashed lines carry telemetry. A merged pull request reaches the cluster through the delivery
+    lane with no manual deploy step.
   </figcaption>
 </figure>
 
