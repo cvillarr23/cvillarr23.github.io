@@ -8,8 +8,3 @@ max_concurrency = 8
 user_agent = "Mozilla/5.0 (compatible; link-check)"
 # 429 rate limits, 403/999 bot blocking (LinkedIn answers 999).
 accept = ["200..=299", "403", "429", "999"]
-exclude = [
-  # Not live until the owner attaches the domain in Cloudflare Pages.
-  # TODO: drop this once https://conorvillarreal.com serves the site.
-  '^https://conorvillarreal\.com',
-]

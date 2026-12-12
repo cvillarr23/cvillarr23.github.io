@@ -25,7 +25,7 @@ npm run build    # static output to dist/
 npm run preview  # serve dist/
 ```
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check` and `npm run build` on pull requests and pushes to `main`, then a link check (`lychee.toml`): internal links and assets are checked offline against `dist/`, external links over the network with retries. `https://conorvillarreal.com` itself is excluded until the domain is live.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check` and `npm run build` on pull requests and pushes to `main`, then a link check (`lychee.toml`): internal links and assets are checked offline against `dist/`, external links over the network with retries.
 
 ## Launch and deploy
 
