@@ -1,0 +1,15 @@
+# Link check config, used by the `links` job in .github/workflows/ci.yml.
+# Internal links are checked offline against dist/. External links are
+# checked over the network with retries and allowances for bot blocking.
+max_retries = 3
+retry_wait_time = 5
+timeout = 20
+max_concurrency = 8
+user_agent = "Mozilla/5.0 (compatible; link-check)"
+# 429 rate limits, 403/999 bot blocking (LinkedIn answers 999).
+accept = ["200..=299", "403", "429", "999"]
+exclude = [
+  # Not live until the owner attaches the domain in Cloudflare Pages.
+  # TODO: drop this once https://conorvillarreal.com serves the site.
+  '^https://conorvillarreal\.com',
+]
