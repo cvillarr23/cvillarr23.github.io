@@ -25,7 +25,15 @@ npm run build    # static output to dist/
 npm run preview  # serve dist/
 ```
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check` and `npm run build` on pull requests and pushes to `main`.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check` and `npm run build` on pull requests and pushes to `main`, then a link check (`lychee.toml`): internal links and assets are checked offline against `dist/`, external links over the network with retries. `https://conorvillarreal.com` itself is excluded until the domain is live.
+
+## Launch and deploy
+
+Cloudflare Pages: build command `npm run build`, output directory `dist`, Node version from `.nvmrc`. The domain is attached in the Cloudflare dashboard.
+
+`public/` holds `robots.txt`, the favicons and the social image (`og.png`). Regenerate the images with `node scripts/make-assets.mjs`. The sitemap comes from `@astrojs/sitemap` at build time.
+
+`scripts/gh-pages-redirect/` holds the pages for the `gh-pages` branch, which send `cvillarr23.github.io` visitors to `https://conorvillarreal.com`. Publish them only once the new domain serves over HTTPS: put those three files (including `.nojekyll`) at the root of `gh-pages`, replacing the old site.
 
 ## Project-management stats
 

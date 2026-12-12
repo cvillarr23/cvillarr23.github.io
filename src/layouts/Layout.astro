@@ -1,15 +1,20 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_NAME } from '../config';
+import { SITE_NAME, SITE_URL } from '../config';
 
 interface Props {
   title?: string;
   description?: string;
 }
 
-const { title, description } = Astro.props;
+const DEFAULT_DESCRIPTION = 'Projects by Conor Villarreal, with how each one is built and run.';
+const OG_IMAGE_ALT = `${SITE_NAME}: projects and how they are built`;
+
+const { title, description = DEFAULT_DESCRIPTION } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = new URL('/og.png', SITE_URL).href;
 ---
 
 <!doctype html>
@@ -18,8 +23,28 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#a4532c" />
+    <meta name="description" content={description} />
     <title>{fullTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={OG_IMAGE_ALT} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
