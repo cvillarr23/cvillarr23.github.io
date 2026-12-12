@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
-import SlotPlaceholder from '../../components/SlotPlaceholder.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import type { ScreenshotId } from '../../data/screenshots';
 import ProjectManagement from '../../components/pm/ProjectManagement.astro';
 import { DEMO_URL, DOCS_URL, FANTASY_REPOS } from '../../config';
 
@@ -16,16 +17,30 @@ const sections = [
   { id: 'links', title: 'Links' },
 ];
 
-const features = [
+interface Feature {
+  id: string;
+  title: string;
+  text: string;
+  shots?: ScreenshotId[];
+  /** Render the shots at phone width. */
+  narrow?: boolean;
+  /** Show only this end of a tall capture. */
+  crop?: 'top' | 'bottom';
+}
+
+const features: Feature[] = [
   {
     id: 'lineup',
     title: 'Lineup',
     text: 'Every Tuesday a solver picks the starters with the highest total value over replacement and sends the swaps to ESPN as one roster transaction.',
+    shots: ['gameday-lineup'],
   },
   {
     id: 'matchup',
     title: 'Live matchup',
     text: 'During games a poller streams scores, plays and news into Redis. The matchup page shows a live feed, per-game tiles and a points breakdown from ESPN’s own scoring.',
+    shots: ['gameday-live'],
+    crop: 'bottom',
   },
   {
     id: 'waivers',
@@ -35,12 +50,27 @@ const features = [
   {
     id: 'trades',
     title: 'Trades',
-    text: 'Core scores every 1-for-1, 2-for-1 and 1-for-2 trade in the league daily. A scan stages the best as unsent offers, and incoming offers are scored every two hours for me to accept, decline or counter.',
+    text: 'Core scores every 1-for-1, 2-for-1 and 1-for-2 trade in the league daily. A scan stages the best as unsent offers for my approval, and the trade finder browses the same scored set. Incoming offers are scored every two hours for me to accept, decline or counter.',
+    shots: ['trades-overview', 'trade-finder'],
   },
   {
     id: 'draft',
     title: 'Draft day',
     text: 'Draft sync streams every pick from ESPN’s draft room. After each one the listener recomputes the best pick and, on my turn, can make it. I can watch, pause or take over.',
+  },
+  {
+    id: 'jobs',
+    title: 'Scheduled jobs',
+    text: 'A job launcher turns schedules, chains, events and on-demand requests into Kubernetes Jobs and records every run. The Tuesday chain ingests, scores, refreshes values, then sets the lineup and claims waivers, each step waiting on the one before.',
+    shots: ['jobs-chain'],
+  },
+  {
+    id: 'phone',
+    title: 'On a phone',
+    text: 'The console works at phone width: the matchup stacks and the two lineups switch by tab.',
+    shots: ['gameday-phone'],
+    narrow: true,
+    crop: 'top',
   },
 ];
 
@@ -201,17 +231,20 @@ const stack = [
   </div>
 
   <h2 id="features">Features</h2>
-  <div class="features">
-    {
-      features.map((f) => (
-        <section class="feature" aria-labelledby={`feature-${f.id}`}>
-          <h3 id={`feature-${f.id}`}>{f.title}</h3>
-          <p>{f.text}</p>
-          <SlotPlaceholder label={`Screenshot: ${f.title}`} ticket="#3" />
-        </section>
-      ))
-    }
-  </div>
+  <p class="muted">Screens are captured from the web UI’s Storybook, which runs on fake data.</p>
+  {
+    features.map((f) => (
+      <section class="feature" aria-labelledby={`feature-${f.id}`}>
+        <h3 id={`feature-${f.id}`}>{f.title}</h3>
+        <p>{f.text}</p>
+        {f.shots && (
+          <div class:list={['shots', { pair: f.shots.length > 1, narrow: f.narrow }, f.crop && `crop crop-${f.crop}`]}>
+            {f.shots.map((id) => <Screenshot id={id} />)}
+          </div>
+        )}
+      </section>
+    ))
+  }
 
   <h2 id="project-management">Project management</h2>
   <p>
@@ -325,16 +358,38 @@ const stack = [
   .checks li {
     margin-bottom: 0.5rem;
   }
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 0.5rem 1.5rem;
-  }
   .feature h3 {
-    margin-top: 1rem;
+    margin-top: 2rem;
   }
-  .feature p {
+  .shots.pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 0 1.5rem;
+  }
+  .shots.narrow {
+    max-width: 16rem;
+  }
+  /* Tall captures show one end, inside a fixed-height frame. */
+  .crop {
+    display: flex;
+    max-height: 36rem;
+    margin: 1.5rem 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .crop-top {
+    align-items: flex-start;
+  }
+  .crop-bottom {
+    align-items: flex-end;
+  }
+  .crop :global(figure) {
     margin: 0;
+  }
+  .crop :global(img) {
+    border: 0 !important;
+    border-radius: 0 !important;
   }
   .links,
   .repos {
