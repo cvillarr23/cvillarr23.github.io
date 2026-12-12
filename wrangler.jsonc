@@ -11,5 +11,11 @@
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  // The site is served only on the custom domains above, not on workers.dev.
+  "workers_dev": false,
+  // Branch builds run `npx wrangler preview`, which needs a `previews` block (it can stay empty).
+  // preview_urls gives each branch build its own workers.dev preview URL.
+  "preview_urls": true,
+  "previews": {}
 }
