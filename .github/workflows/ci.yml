@@ -40,5 +40,5 @@ jobs:
       # External links: network, with retries (see lychee.toml).
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --config lychee.toml --no-progress --scheme https 'dist/**/*.html'
+          args: --config lychee.toml --no-progress --root-dir ${{ github.workspace }}/dist --scheme https 'dist/**/*.html'
           fail: true
