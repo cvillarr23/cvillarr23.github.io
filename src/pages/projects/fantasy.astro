@@ -1,13 +1,406 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { DEMO_URL, DOCS_URL } from '../../config';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import type { ScreenshotId } from '../../data/screenshots';
+import ProjectManagement from '../../components/pm/ProjectManagement.astro';
+import { DEMO_URL, DOCS_URL, FANTASY_REPOS } from '../../config';
+
+const sections = [
+  { id: 'problem', title: 'The problem' },
+  { id: 'how-it-works', title: 'How it works' },
+  { id: 'safety', title: 'ESPN automation and safety' },
+  { id: 'observability', title: 'Observability' },
+  { id: 'features', title: 'Features' },
+  { id: 'project-management', title: 'Project management' },
+  { id: 'stack', title: 'Tech stack' },
+  { id: 'links', title: 'Links' },
+];
+
+interface Feature {
+  id: string;
+  title: string;
+  text: string;
+  shots?: ScreenshotId[];
+  /** Render the shots at phone width. */
+  narrow?: boolean;
+  /** Show only this end of a tall capture. */
+  crop?: 'top' | 'bottom';
+}
+
+const features: Feature[] = [
+  {
+    id: 'lineup',
+    title: 'Lineup',
+    text: 'Every Tuesday a solver picks the starters with the highest total value over replacement and sends the swaps to ESPN as one roster transaction.',
+    shots: ['gameday-lineup'],
+  },
+  {
+    id: 'matchup',
+    title: 'Live matchup',
+    text: 'During games a poller streams scores, plays and news into Redis. The matchup page shows a live feed, per-game tiles and a points breakdown from ESPN’s own scoring.',
+    shots: ['gameday-live'],
+    crop: 'bottom',
+  },
+  {
+    id: 'waivers',
+    title: 'Waivers',
+    text: 'A weekly evaluator compares my bench with free agents and claims the players that clear its margin. It can move an injured player to IR first, behind its own flag.',
+  },
+  {
+    id: 'trades',
+    title: 'Trades',
+    text: 'Core scores every 1-for-1, 2-for-1 and 1-for-2 trade in the league daily. A scan stages the best as unsent offers for my approval, and the trade finder browses the same scored set. Incoming offers are scored every two hours for me to accept, decline or counter.',
+    shots: ['trades-overview', 'trade-finder'],
+  },
+  {
+    id: 'draft',
+    title: 'Draft day',
+    text: 'Draft sync streams every pick from ESPN’s draft room. After each one the listener recomputes the best pick and, on my turn, can make it. I can watch, pause or take over.',
+  },
+  {
+    id: 'jobs',
+    title: 'Scheduled jobs',
+    text: 'A job launcher turns schedules, chains, events and on-demand requests into Kubernetes Jobs and records every run. The Tuesday chain ingests, scores, refreshes values, then sets the lineup and claims waivers, each step waiting on the one before.',
+    shots: ['jobs-chain'],
+  },
+  {
+    id: 'phone',
+    title: 'On a phone',
+    text: 'The console works at phone width: the matchup stacks and the two lineups switch by tab.',
+    shots: ['gameday-phone'],
+    narrow: true,
+    crop: 'top',
+  },
+];
+
+const safetyChecks = [
+  ['Dry run by default', 'Every bot except lineup records what it would send until I switch it on.'],
+  ['Approval bound to exact terms', 'A trade reaches ESPN only after I approve that exact offer. If the terms change, the approval no longer matches.'],
+  ['A flag per direction', 'Sending offers and answering offers each need their own enable flag.'],
+  ['Idempotency keys and claims', 'A replayed message or a second worker can’t send the same action twice.'],
+  ['Fail closed', 'An unclear outcome stops for a person. It’s never retried on a guess.'],
+  ['Read-back', 'Success means a fresh ESPN read shows the change, not that a request returned 200.'],
+];
+
+const signals = [
+  ['Traces', 'OpenTelemetry to Tempo. Queue messages carry a traceparent, so a worker span joins the API’s trace.'],
+  ['Logs', 'Loki. Each worker line carries the action’s tracking id and trace id.'],
+  ['Dashboards', 'Grafana, provisioned from fantasy-infra: bot decisions, the execution log, the draft pipeline and job runs.'],
+  ['Alerts', 'Grafana alert rules on failed job runs and on the job launcher’s heartbeat.'],
+  ['Activity', 'An Activity page in the UI shows whether each action was delivered and verified.'],
+];
+
+const stack = [
+  ['Web UI', 'React, nginx, Storybook'],
+  ['API and decisions', 'Python, FastAPI'],
+  ['ESPN automation', 'Node.js, Playwright, ESPN’s REST endpoints and draft-room WebSocket'],
+  ['Data', 'Postgres with TimescaleDB, Redis'],
+  ['Messaging', 'RabbitMQ, KEDA ScaledJobs'],
+  ['Delivery', 'GitHub Actions, GHCR, Helm, Kustomize, Argo CD, Argo CD Image Updater'],
+  ['Secrets and sign-in', 'OpenBao, External Secrets, oauth2-proxy'],
+  ['Observability', 'OpenTelemetry, Tempo, Loki, Grafana'],
+  ['Language models', 'Groq, then Gemini, then self-hosted Ollama, for chat, trade notes and rumor digests'],
+  ['Data sources', 'Sleeper, nflverse, RotoWire RSS, Reddit'],
+  ['Notifications', 'ntfy'],
+];
 ---
 
-<Layout title="Fantasy">
-  <h1>Fantasy</h1>
-  <p>Placeholder case study. Content comes in a later ticket.</p>
+<Layout
+  title="Fantasy"
+  description="Case study: a system that runs an ESPN fantasy football team and verifies every change it makes."
+>
+  <header class="hero">
+    <p class="eyebrow">Case study</p>
+    <h1>Fantasy</h1>
+    <p class="lede">
+      A system that runs my ESPN fantasy football team. It picks lineups, claims waivers, scores
+      trades and drafts, then checks ESPN to confirm every change.
+    </p>
+    <div class="actions">
+      {
+        DEMO_URL ? (
+          <a class="button primary" href={DEMO_URL}>Live demo</a>
+        ) : (
+          <span class="button disabled" aria-disabled="true">Live demo: coming soon</span>
+        )
+      }
+      <a class="button" href={DOCS_URL}>Docs</a>
+      <a class="button" href="#links">Repositories</a>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+    </ol>
+  </nav>
+
+  <h2 id="problem">The problem</h2>
+  <p>
+    Staying competitive in a fantasy league is routine work every week: set the lineup, claim
+    waivers, weigh trade offers. Once a year there is a draft with seconds per pick.
+  </p>
+  <p>
+    ESPN publishes no fantasy API. Automating any of this means working from the endpoints its own
+    web app uses, which can change without notice. Every write lands in a league other managers
+    share, and most writes can’t be undone.
+  </p>
+  <p>
+    So I built a system that does the routine work, asks me before anything I’d regret, and proves
+    each change landed.
+  </p>
+
+  <h2 id="how-it-works">How it works</h2>
+  <p>
+    One service decides, another acts. The core pipeline scores players, picks moves and publishes
+    each one to a RabbitMQ queue. A browser worker takes the message, makes the change on ESPN and
+    re-reads ESPN to confirm it.
+  </p>
+  <ArchitectureDiagram />
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Service</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Web UI</td><td>React console for lineups, the live matchup, waivers, trades, activity and draft day.</td></tr>
+        <tr><td>Core pipeline</td><td>FastAPI control plane. It syncs players, projections and scores, runs the solvers, records each action and publishes it. A job launcher turns schedules and events into Kubernetes Jobs.</td></tr>
+        <tr><td>Browser worker</td><td>Node.js bots that act on ESPN through its REST endpoints, a Playwright browser or the draft-room WebSocket. KEDA starts one Job per queued message.</td></tr>
+        <tr><td>Infra</td><td>The Helm chart and manifests for every service and store, the job catalog, dashboards and alerts. Argo CD syncs it to the cluster.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="safety">ESPN automation and safety</h2>
+  <h3 id="reverse-engineering">Working without an API</h3>
+  <p>
+    ESPN publishes no fantasy API, so I reverse-engineered the parts the system needs: the REST
+    reads, the transactions endpoint for writes, the draft-room WebSocket and the rendered pages the
+    trade builder drives. Every request shape and selector comes from captured traffic, ESPN’s own
+    frontend bundles or a live test, and the notes record how confident each finding is.
+  </p>
+  <p>There is only one real league to test against, so every capture follows the same rules:</p>
   <ul>
-    {DEMO_URL && <li><a href={DEMO_URL}>Demo</a></li>}
-    <li><a href={DOCS_URL}>Docs</a></li>
+    <li>Read-only first.</li>
+    <li>Every write needs explicit approval, even one I expect ESPN to reject.</li>
+    <li>A person clicks; the bot never does.</li>
+    <li>Every live capture is reverted and re-read until the roster matches the snapshot.</li>
+    <li>Cookies stay in memory, never in a capture, fixture, doc or commit.</li>
+  </ul>
+  <p>
+    See the <a href={`${DOCS_URL}/worker/espn-reverse-engineering`}>reverse-engineering notes</a>{' '}
+    for what each finding rests on.
+  </p>
+  <p class="disclaimer">
+    This is an independent personal project, not affiliated with or endorsed by ESPN or Disney. It
+    runs on my own account and league, and automating ESPN may conflict with its terms of use. Read
+    the <a href={`${DOCS_URL}/disclaimer`}>disclaimer</a>.
+  </p>
+
+  <h3 id="checks">Checks on every write</h3>
+  <p>
+    Core never writes to ESPN. It validates a request and publishes a message; a worker bot turns
+    the message into the ESPN call. Several independent checks sit on that path, so no single bug,
+    replay or language-model answer can make an unintended change.
+  </p>
+  <ol class="checks">
+    {
+      safetyChecks.map(([name, text]) => (
+        <li>
+          <strong>{name}.</strong> {text}
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2 id="observability">Observability</h2>
+  <p>
+    Every action gets a tracking id. I look it up on the Activity page, then follow it through
+    traces and logs.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Signal</th><th scope="col">What it gives me</th></tr>
+      </thead>
+      <tbody>
+        {signals.map(([name, text]) => <tr><td>{name}</td><td>{text}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="features">Features</h2>
+  <p class="muted">Screens are captured from the web UI’s Storybook, which runs on fake data.</p>
+  {
+    features.map((f) => (
+      <section class="feature" aria-labelledby={`feature-${f.id}`}>
+        <h3 id={`feature-${f.id}`}>{f.title}</h3>
+        <p>{f.text}</p>
+        {f.shots && (
+          <div class:list={['shots', { pair: f.shots.length > 1, narrow: f.narrow }, f.crop && `crop crop-${f.crop}`]}>
+            {f.shots.map((id) => <Screenshot id={id} />)}
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <h2 id="project-management">Project management</h2>
+  <p>
+    I plan and track the project like a team would: epics with sub-issues across the five
+    repositories, one pull request per ticket, and review before merge.
+  </p>
+  <ProjectManagement />
+
+  <h2 id="stack">Tech stack</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Layer</th><th scope="col">Technology</th></tr>
+      </thead>
+      <tbody>
+        {stack.map(([layer, tech]) => <tr><td>{layer}</td><td>{tech}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="links">Links</h2>
+  <ul class="links">
+    <li>
+      {DEMO_URL ? <a href={DEMO_URL}>Live demo</a> : <span>Live demo: coming soon</span>}
+    </li>
+    <li><a href={DOCS_URL}>Documentation</a>: architecture, flows, installation and every component</li>
+  </ul>
+  <h3>Repositories</h3>
+  <ul class="repos">
+    {
+      FANTASY_REPOS.map((repo) => (
+        <li>
+          <a href={repo.url}>{repo.name}</a>
+          <span>{repo.summary}</span>
+        </li>
+      ))
+    }
   </ul>
 </Layout>
+
+<style>
+  .hero {
+    padding-bottom: 1rem;
+  }
+  .eyebrow {
+    margin: 2.5rem 0 0;
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    margin-top: 0.25rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .button:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .button.primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .button.disabled {
+    border-color: var(--border);
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .button.disabled:hover {
+    background: none;
+  }
+  .toc {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .disclaimer {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .checks {
+    padding-left: 1.25rem;
+  }
+  .checks li {
+    margin-bottom: 0.5rem;
+  }
+  .feature h3 {
+    margin-top: 2rem;
+  }
+  .shots.pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 0 1.5rem;
+  }
+  .shots.narrow {
+    max-width: 16rem;
+  }
+  /* Tall captures show one end, inside a fixed-height frame. */
+  .crop {
+    display: flex;
+    max-height: 36rem;
+    margin: 1.5rem 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .crop-top {
+    align-items: flex-start;
+  }
+  .crop-bottom {
+    align-items: flex-end;
+  }
+  .crop :global(figure) {
+    margin: 0;
+  }
+  .crop :global(img) {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  .links,
+  .repos {
+    padding-left: 1.25rem;
+  }
+  .repos li {
+    margin-bottom: 0.5rem;
+  }
+  .repos span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

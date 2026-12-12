@@ -1,8 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { GITHUB_URL, LINKEDIN_URL } from '../config';
 ---
 
-<Layout title="About">
+<Layout title="About" description="About Conor Villarreal and how to get in touch.">
   <h1>About</h1>
-  <p>Placeholder. Content comes in a later ticket.</p>
+  <!-- Placeholder until the owner supplies the wording. -->
+  <p>I’m Conor Villarreal.</p>
+  <h2>Contact</h2>
+  <ul>
+    <li><a href={GITHUB_URL}>GitHub</a></li>
+    <li><a href={LINKEDIN_URL}>LinkedIn</a></li>
+  </ul>
 </Layout>

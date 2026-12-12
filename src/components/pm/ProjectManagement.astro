@@ -26,19 +26,14 @@ const last = weeks[weeks.length - 1];
   </dl>
 
   <LineChart
-    title="Open issues over time (burndown)"
-    description={`Open issues at the end of each week, from the week of ${first} to the week of ${last}. Now ${totals.openIssues}.`}
-    weeks={weeks}
-    series={[{ label: 'Open issues', values: weekly.map((w) => w.open), color: '--pm-series-1' }]}
-  />
-  <LineChart
-    title="Cumulative issues opened and closed (burnup)"
-    description={`Running totals of issues opened and closed per week. ${totals.issues} opened and ${totals.closedIssues} closed in total.`}
+    title="Issues opened vs completed"
+    description={`Running totals of issues opened and closed each week, from the week of ${first} to the week of ${last}. The shaded gap between the lines is the number still open. Now ${totals.openIssues} open and ${totals.closedIssues} closed of ${totals.issues} opened.`}
     weeks={weeks}
     series={[
       { label: 'Opened', values: weekly.map((w) => w.cumCreated), color: '--pm-series-1' },
       { label: 'Closed', values: weekly.map((w) => w.cumClosed), color: '--pm-series-2', dashed: true },
     ]}
+    band={{ label: 'Open' }}
   />
   <BarChart
     title="Issues opened and closed per week"
@@ -84,19 +79,9 @@ const last = weeks[weeks.length - 1];
     --pm-text: var(--fg, #0b0b0b);
     --pm-muted: var(--muted, #52514e);
     --pm-grid: var(--border, #e4e3df);
-    --pm-series-1: #2a78d6;
-    --pm-series-2: #eb6834;
+    --pm-series-1: var(--accent, #a4532c);
+    --pm-series-2: var(--series-2, #2f6b7c);
     color: var(--pm-text);
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .pm {
-      --pm-series-1: #3987e5;
-      --pm-series-2: #d95926;
-    }
-  }
-  :global(:root[data-theme='dark']) .pm {
-    --pm-series-1: #3987e5;
-    --pm-series-2: #d95926;
   }
   .asof { color: var(--pm-muted); font-size: 0.875rem; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 1rem 0 2rem; }

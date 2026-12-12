@@ -24,6 +24,16 @@ export function linePath(values: number[], top: number): string {
     .join(' ');
 }
 
+/** Closed area between an upper and a lower series, for shading the gap. */
+export function bandPath(upper: number[], lower: number[], top: number): string {
+  const n = upper.length;
+  const fwd = upper.map((v, i) => `${i === 0 ? 'M' : 'L'}${xSlot(i, n).toFixed(1)},${yScale(v, top).toFixed(1)}`);
+  const back = lower
+    .map((v, i) => `L${xSlot(i, n).toFixed(1)},${yScale(v, top).toFixed(1)}`)
+    .reverse();
+  return [...fwd, ...back, 'Z'].join(' ');
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-08-10" -> "Aug 10" */
