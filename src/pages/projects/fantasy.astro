@@ -143,6 +143,32 @@ const stack = [
   </div>
 
   <h2 id="safety">ESPN automation and safety</h2>
+  <h3 id="reverse-engineering">Working without an API</h3>
+  <p>
+    ESPN publishes no fantasy API, so I reverse-engineered the parts the system needs: the REST
+    reads, the transactions endpoint for writes, the draft-room WebSocket and the rendered pages the
+    trade builder drives. Every request shape and selector comes from captured traffic, ESPN’s own
+    frontend bundles or a live test, and the notes record how confident each finding is.
+  </p>
+  <p>There is only one real league to test against, so every capture follows the same rules:</p>
+  <ul>
+    <li>Read-only first.</li>
+    <li>Every write needs explicit approval, even one I expect ESPN to reject.</li>
+    <li>A person clicks; the bot never does.</li>
+    <li>Every live capture is reverted and re-read until the roster matches the snapshot.</li>
+    <li>Cookies stay in memory, never in a capture, fixture, doc or commit.</li>
+  </ul>
+  <p>
+    See the <a href={`${DOCS_URL}/worker/espn-reverse-engineering`}>reverse-engineering notes</a>{' '}
+    for what each finding rests on.
+  </p>
+  <p class="disclaimer">
+    This is an independent personal project, not affiliated with or endorsed by ESPN or Disney. It
+    runs on my own account and league, and automating ESPN may conflict with its terms of use. Read
+    the <a href={`${DOCS_URL}/disclaimer`}>disclaimer</a>.
+  </p>
+
+  <h3 id="checks">Checks on every write</h3>
   <p>
     Core never writes to ESPN. It validates a request and publishes a message; a worker bot turns
     the message into the ESPN call. Several independent checks sit on that path, so no single bug,
@@ -285,6 +311,13 @@ const stack = [
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .disclaimer {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.9375rem;
   }
   .checks {
     padding-left: 1.25rem;
