@@ -3,6 +3,11 @@
 {
   "name": "cvillarr23-github-io",
   "compatibility_date": "2026-12-08",
+  // Both hostnames serve the site; pages declare https://conorvillarreal.com as canonical.
+  "routes": [
+    { "pattern": "conorvillarreal.com", "custom_domain": true },
+    { "pattern": "www.conorvillarreal.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash"
