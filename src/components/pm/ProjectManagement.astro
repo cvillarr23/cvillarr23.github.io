@@ -26,19 +26,14 @@ const last = weeks[weeks.length - 1];
   </dl>
 
   <LineChart
-    title="Open issues over time (burndown)"
-    description={`Open issues at the end of each week, from the week of ${first} to the week of ${last}. Now ${totals.openIssues}.`}
-    weeks={weeks}
-    series={[{ label: 'Open issues', values: weekly.map((w) => w.open), color: '--pm-series-1' }]}
-  />
-  <LineChart
-    title="Cumulative issues opened and closed (burnup)"
-    description={`Running totals of issues opened and closed per week. ${totals.issues} opened and ${totals.closedIssues} closed in total.`}
+    title="Issues opened vs completed"
+    description={`Running totals of issues opened and closed each week, from the week of ${first} to the week of ${last}. The shaded gap between the lines is the number still open. Now ${totals.openIssues} open and ${totals.closedIssues} closed of ${totals.issues} opened.`}
     weeks={weeks}
     series={[
       { label: 'Opened', values: weekly.map((w) => w.cumCreated), color: '--pm-series-1' },
       { label: 'Closed', values: weekly.map((w) => w.cumClosed), color: '--pm-series-2', dashed: true },
     ]}
+    band={{ label: 'Open' }}
   />
   <BarChart
     title="Issues opened and closed per week"

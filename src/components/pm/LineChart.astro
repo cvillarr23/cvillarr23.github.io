@@ -1,5 +1,5 @@
 ---
-import { H, PAD, W, formatWeek, linePath, niceTicks, plotW, xSlot, yScale } from './chart-utils';
+import { H, PAD, W, bandPath, formatWeek, linePath, niceTicks, plotW, xSlot, yScale } from './chart-utils';
 
 export interface LineSeries {
   label: string;
@@ -14,9 +14,13 @@ interface Props {
   description: string;
   weeks: string[];
   series: LineSeries[];
+  /** Shade the gap between series[0] (upper) and series[1] (lower) and label it. */
+  band?: { label: string };
 }
 
-const { title, description, weeks, series } = Astro.props;
+const { title, description, weeks, series, band } = Astro.props;
+const bandValues =
+  band && series.length >= 2 ? series[0].values.map((v, i) => v - series[1].values[i]) : null;
 const ticks = niceTicks(Math.max(...series.flatMap((s) => s.values)));
 const top = ticks[ticks.length - 1];
 const uid = 'pm-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -37,6 +41,9 @@ const labelEvery = Math.ceil(weeks.length / 5);
     {weeks.map((w, i) => i % labelEvery === 0 && (
       <text class="tick" x={xSlot(i, weeks.length)} y={H - 12} text-anchor="middle">{formatWeek(w)}</text>
     ))}
+    {bandValues && (
+      <path d={bandPath(series[0].values, series[1].values, top)} class="band" style={`color: var(${series[0].color})`} />
+    )}
     {series.map((s) => (
       <g style={`color: var(${s.color})`}>
         <path d={linePath(s.values, top)} class:list={['line', { dashed: s.dashed }]} />
@@ -54,16 +61,25 @@ const labelEvery = Math.ceil(weeks.length / 5);
         <span class="last">({s.values[s.values.length - 1]} now)</span>
       </li>
     ))}
+    {band && bandValues && (
+      <li>
+        <svg width="24" height="10" aria-hidden="true" style={`color: var(${series[0].color})`}>
+          <rect width="24" height="10" class="band" />
+        </svg>
+        {band.label}
+        <span class="last">({bandValues[bandValues.length - 1]} now)</span>
+      </li>
+    )}
   </ul>
   <details>
     <summary>Show data as a table</summary>
     <table>
       <thead>
-        <tr><th scope="col">Week of</th>{series.map((s) => <th scope="col">{s.label}</th>)}</tr>
+        <tr><th scope="col">Week of</th>{series.map((s) => <th scope="col">{s.label}</th>)}{band && bandValues && <th scope="col">{band.label}</th>}</tr>
       </thead>
       <tbody>
         {weeks.map((w, i) => (
-          <tr><th scope="row">{formatWeek(w)}</th>{series.map((s) => <td>{s.values[i]}</td>)}</tr>
+          <tr><th scope="row">{formatWeek(w)}</th>{series.map((s) => <td>{s.values[i]}</td>)}{bandValues && <td>{bandValues[i]}</td>}</tr>
         ))}
       </tbody>
     </table>
@@ -78,6 +94,7 @@ const labelEvery = Math.ceil(weeks.length / 5);
   .tick { fill: var(--pm-muted); font-size: 12px; }
   .line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .dashed { stroke-dasharray: 6 4; }
+  .band { fill: currentColor; fill-opacity: 0.18; stroke: none; }
   .end { fill: currentColor; stroke: var(--pm-surface); stroke-width: 2; }
   .legend { list-style: none; padding: 0; margin: 0.25rem 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; color: var(--pm-text); }
   .legend li { display: flex; align-items: center; gap: 0.4rem; }
