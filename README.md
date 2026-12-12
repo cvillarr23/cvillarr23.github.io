@@ -2,7 +2,7 @@
 
 Source for my personal portfolio site, published at [conorvillarreal.com](https://conorvillarreal.com).
 
-The site is a static [Astro](https://astro.build) build (TypeScript, strict) hosted on Cloudflare Pages.
+The site is a static [Astro](https://astro.build) build (TypeScript, strict) hosted on Cloudflare Workers as static assets.
 
 ## Routes
 
@@ -29,7 +29,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check` and `npm run buil
 
 ## Launch and deploy
 
-Cloudflare Pages: build command `npm run build`, output directory `dist`, Node version from `.nvmrc`. The domain is attached in the Cloudflare dashboard.
+Cloudflare Workers Builds runs `npm run build`, then `npx wrangler deploy`, which uploads `dist/` as static assets per `wrangler.jsonc`. The domain is attached in the Cloudflare dashboard.
 
 `public/` holds `robots.txt`, the favicons and the social image (`og.png`). Regenerate the images with `node scripts/make-assets.mjs`. The sitemap comes from `@astrojs/sitemap` at build time.
 
@@ -49,14 +49,14 @@ Then review the diff and commit the JSON. The script reads public data only and 
 
 ## Hosting
 
-Cloudflare Pages with Git integration; there is no deploy workflow in this repo. Project settings:
+Cloudflare Workers Builds, connected to this repository; there is no deploy workflow here. `wrangler.jsonc` declares a Worker with no script that serves `dist/` as static assets. Project settings:
 
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Node version | the version in `.nvmrc` (Pages reads it; or set `NODE_VERSION`) |
+| Deploy command | `npx wrangler deploy` |
+| Node version | the version in `.nvmrc` (the build image reads it) |
 
 ## License
 
