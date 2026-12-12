@@ -2,13 +2,16 @@
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { projects } from '../data/projects';
+import { getEntry } from 'astro:content';
 import { SITE_NAME } from '../config';
+
+const profile = await getEntry('profile', 'profile');
+if (!profile) throw new Error('Missing src/content/profile.md');
 ---
 
 <Layout description="Projects by Conor Villarreal, with how each one is built and run.">
   <h1>{SITE_NAME}</h1>
-  <!-- Intro: placeholder until the owner supplies the wording. -->
-  <p class="lede">Projects I’ve built, and how each one works.</p>
+  <p class="lede">{profile.data.homeIntro}</p>
 
   <h2 id="projects">Projects</h2>
   <div class="grid">

@@ -1,15 +1,91 @@
 ---
+import { getCollection, getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { GITHUB_URL, LINKEDIN_URL } from '../config';
+
+const profile = await getEntry('profile', 'profile');
+if (!profile) throw new Error('Missing src/content/profile.md');
+const { Content: Bio } = await render(profile);
+
+const roles = (await getCollection('experience')).sort((a, b) =>
+  b.data.start.localeCompare(a.data.start),
+);
+const experience = await Promise.all(
+  roles.map(async (entry) => ({ ...entry.data, id: entry.id, Content: (await render(entry)).Content })),
+);
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const month = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+};
 ---
 
 <Layout title="About" description="About Conor Villarreal and how to get in touch.">
   <h1>About</h1>
-  <!-- Placeholder until the owner supplies the wording. -->
-  <p>I’m Conor Villarreal.</p>
+  <p class="lede">{profile.data.aboutIntro}</p>
+  <Bio />
+
+  {experience.length > 0 && (
+    <section aria-labelledby="experience">
+      <h2 id="experience">Experience</h2>
+      {experience.map((r) => (
+        <article class="role">
+          <h3>{r.role}, {r.company}</h3>
+          <p class="meta">
+            <time datetime={r.start}>{month(r.start)}</time> – {r.end ? <time datetime={r.end}>{month(r.end)}</time> : 'present'}
+            {r.location && <> · {r.location}</>}
+          </p>
+          <p>{r.summary}</p>
+          <r.Content />
+          {r.tech.length > 0 && (
+            <ul class="tags" aria-label="Technologies">
+              {r.tech.map((t) => <li>{t}</li>)}
+            </ul>
+          )}
+          {r.links.length > 0 && (
+            <ul class="links">
+              {r.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+            </ul>
+          )}
+        </article>
+      ))}
+    </section>
+  )}
+
   <h2>Contact</h2>
   <ul>
     <li><a href={GITHUB_URL}>GitHub</a></li>
     <li><a href={LINKEDIN_URL}>LinkedIn</a></li>
+    {profile.data.resumeUrl && <li><a href={profile.data.resumeUrl}>Résumé</a></li>}
   </ul>
 </Layout>
+
+<style>
+  .role {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .role h3 {
+    margin-bottom: 0.25rem;
+  }
+  .meta {
+    margin-top: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .tags,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+  .tags li {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+</style>
