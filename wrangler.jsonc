@@ -1,0 +1,10 @@
+// Cloudflare Workers Builds deploys the static build in dist/ as Worker static assets.
+// No Worker script: every request is served from dist/.
+{
+  "name": "cvillarr23-github-io",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}
