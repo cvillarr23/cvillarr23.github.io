@@ -11,7 +11,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "pm-stats": "node scripts/pm-stats.mjs"
+    "pm-stats": "node scripts/pm-stats.mjs",
+    "check:copy": "node scripts/check-public-copy.mjs",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

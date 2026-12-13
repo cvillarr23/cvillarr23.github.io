@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import Timeline from '../../components/Timeline.astro';
+import CaseCard from '../../components/CaseCard.astro';
+
+export const getStaticPaths = (async () => {
+  const studies = await getCollection('caseStudies');
+  return studies.map((study) => ({ params: { slug: study.id }, props: { study } }));
+}) satisfies GetStaticPaths;
+
+const { study } = Astro.props;
+const { title, intro, timeline, projects, skills } = study.data;
+
+const sections = [
+  { id: 'timeline', title: 'Timeline' },
+  { id: 'work', title: 'Selected work' },
+  { id: 'skills', title: 'Skills' },
+];
+---
+
+<Layout title={title} description={intro}>
+  <h1>{title}</h1>
+  <p class="lede">{intro}</p>
+
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+    </ol>
+  </nav>
+
+  <h2 id="timeline">Timeline</h2>
+  <Timeline items={timeline} />
+
+  <h2 id="work">Selected work</h2>
+  <div class="cases">
+    {projects.map((p) => <CaseCard {...p} />)}
+  </div>
+
+  <h2 id="skills">Skills</h2>
+  <dl class="skills">
+    {
+      skills.map((g) => (
+        <div>
+          <dt>{g.group}</dt>
+          <dd>
+            <ul class="tags">
+              {g.items.map((i) => <li>{i}</li>)}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <p class="back"><a href="/about">← About</a></p>
+</Layout>
+
+<style>
+  .toc {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+  .skills {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  .skills dt {
+    font-weight: 700;
+  }
+  .skills dd {
+    margin: 0.25rem 0 0;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+  .tags li {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .back {
+    margin-top: 2rem;
+  }
+</style>
