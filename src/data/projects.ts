@@ -8,6 +8,13 @@ export interface Project {
 // One entry per project card on the home page, newest first.
 export const projects: Project[] = [
   {
+    title: 'calsync',
+    href: '/projects/calsync',
+    summary:
+      'A self-hosted app that reads community calendars with no .ics export, through declarative adapters, and syncs the events I want to Google Calendar or an .ics feed.',
+    tags: ['Python', 'FastAPI', 'Playwright', 'SQLite', 'Google Calendar API'],
+  },
+  {
     title: 'Devbox',
     href: '/projects/devbox',
     summary:
