@@ -1,0 +1,306 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { GITHUB_URL } from '../../config';
+
+const REPO_URL = `${GITHUB_URL}/calsync`;
+const DOCS_URL = 'https://docs.calsync.roo-net.cc';
+
+const sections = [
+  { id: 'problem', title: 'The problem' },
+  { id: 'how-it-works', title: 'How it works' },
+  { id: 'adapters', title: 'Adapters without code' },
+  { id: 'fetching', title: 'Safe fetching' },
+  { id: 'calendar', title: 'Careful with your calendar' },
+  { id: 'delivery', title: 'Delivery' },
+  { id: 'stack', title: 'Tech stack' },
+  { id: 'links', title: 'Links' },
+];
+
+const parts = [
+  ['Web app', 'FastAPI with server-rendered pages for sources and adapters, and a JSON API for scripts. Google sign-in, optionally limited to an allow-list of accounts.'],
+  ['Adapters', 'Declarative definitions that say how to fetch a site and turn it into events.'],
+  ['Filters', 'Include and exclude keywords per source, applied before anything is published.'],
+  ['Outputs', 'A Google Calendar I pick, a private .ics feed, or both.'],
+  ['Scheduler', 'Each source syncs on its own interval, backs off while its site fails, and can be synced on demand.'],
+  ['Storage', 'SQLite: users, sources, definitions, stored events and what was last pushed to Google.'],
+];
+
+const fetching = [
+  ['Private addresses refused', 'Before connecting, calsync resolves the host and checks every address it gets: private, loopback, link-local (which covers cloud metadata endpoints), CGNAT and IPv6 forms that embed an IPv4 address are all refused.'],
+  ['No DNS rebinding', 'The connection goes to the address that was checked, and every redirect hop is checked the same way. Proxy settings from the environment are ignored.'],
+  ['A budget per run', 'Each adapter run shares a time limit, a request limit and a limit on decompressed bytes. A run that breaks one fails with an error naming it.'],
+  ['Headless pages too', 'Chromium never reaches the network itself. Each script, XHR and fetch it makes goes through the same guarded fetcher and counts against the same budget; images, fonts and media aren’t downloaded, and WebSockets are refused.'],
+];
+
+const calendar = [
+  ['Tagged events only', 'Every event calsync adds carries a private tag naming its source. Before it changes or deletes an event, it reads the event back from Google and checks the tag, so it never touches events it didn’t create.'],
+  ['The past stays', 'Once an event has started, calsync leaves it alone, so the calendar keeps a record of what happened.'],
+  ['Stop on a bad read', 'If the adapter fails, hits a limit, or finds no events while future ones are stored, the sync stops before Google and nothing is deleted. A site redesign looks the same as an empty schedule.'],
+  ['Only what changed', 'Events are compared with what was pushed last time. A sync where nothing changed on the site makes no calls to Google.'],
+  ['Rate limits', 'Rate-limit and server errors from Google are retried up to four times, honouring Retry-After. Each change is saved as it is made, so the next sync carries on where a failed one stopped.'],
+];
+
+const stack = [
+  ['App and API', 'Python, FastAPI, Pydantic, Jinja templates'],
+  ['Storage', 'SQLAlchemy, SQLite'],
+  ['Fetching and parsing', 'httpx, selectolax, jsonpath-ng, dateparser, Playwright with Chromium'],
+  ['Calendars', 'Google Calendar API with OAuth, icalendar'],
+  ['Quality', 'pytest (318 tests), ruff'],
+  ['Delivery', 'GitHub Actions, multi-arch Docker images on GHCR'],
+  ['Docs', 'MkDocs'],
+];
+
+const docs = [
+  ['Quickstart', `${DOCS_URL}/quickstart/`, 'Run the container and add a first source'],
+  ['Adapter concepts', `${DOCS_URL}/adapters/concepts/`, 'Definitions, templates, validation and the safety limits'],
+  ['Pipeline adapters', `${DOCS_URL}/adapters/pipeline/`, 'Multi-step definitions for APIs and paginated sites'],
+  ['Google Calendar sync', `${DOCS_URL}/google-calendar/`, 'What calsync writes, and what it never touches'],
+  ['Calendar feeds', `${DOCS_URL}/feeds/`, 'Subscribing from Google, Apple or Outlook'],
+];
+---
+
+<Layout
+  title="calsync"
+  description="Case study: a self-hosted app that turns community calendars with no .ics export into a filtered Google Calendar or .ics feed."
+>
+  <header class="hero">
+    <p class="eyebrow">Case study</p>
+    <h1>calsync</h1>
+    <p class="lede">
+      A self-hosted web app that reads community calendars with no <code>.ics</code> export and
+      turns them into a filtered Google Calendar or <code>.ics</code> feed.
+    </p>
+    <div class="actions">
+      <a class="button primary" href={REPO_URL}>Repository</a>
+      <a class="button" href={DOCS_URL}>Docs</a>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+    </ol>
+  </nav>
+
+  <p class="note">
+    calsync is early. It runs my own calendars, and this page covers only what is built.
+  </p>
+
+  <h2 id="problem">The problem</h2>
+  <p>
+    Rec-center schedules, room-booking systems and club sites publish their events as web pages,
+    with nothing to subscribe to. I usually want a few of those events, such as the drop-in sessions
+    from one schedule, in my own calendar and kept up to date when the schedule changes.
+  </p>
+  <p>
+    Each site is laid out differently, so a scraper per site doesn’t scale. calsync describes each
+    site in a short definition instead, and does the fetching, filtering and syncing itself.
+  </p>
+
+  <h2 id="how-it-works">How it works</h2>
+  <p>
+    A source is a calendar page plus the adapter that can read it. On each sync calsync runs the
+    adapter, keeps the events that pass the source’s filters, stores them, and publishes them.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Part</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        {parts.map(([name, text]) => <tr><td>{name}</td><td>{text}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    After a failed sync the wait doubles each time, up to a day, and the next success resets it.
+    The schedule is worked out from stored state, so it survives a restart, and a source never
+    syncs twice at once.
+  </p>
+
+  <h2 id="adapters">Adapters without code</h2>
+  <p>
+    A new site is a YAML or JSON definition written in the web UI, not a code change. There are
+    two kinds:
+  </p>
+  <ul>
+    <li>
+      <strong>HTML adapters</strong> select each event on a page with CSS selectors and map its
+      fields. Pages that build their schedule in JavaScript use headless Chromium with the same
+      selectors.
+    </li>
+    <li>
+      <strong>Pipeline adapters</strong> chain <code>http</code>, <code>extract</code>,
+      <code>paginate</code> and <code>items</code> steps for APIs and multi-page sites. Variables
+      saved by one step feed the templates of the next.
+    </li>
+  </ul>
+  <p>Writing one is quick to iterate on:</p>
+  <ul>
+    <li>
+      Saving validates the definition against a JSON Schema and step-order rules, and reports
+      each problem at its exact path, such as <code>steps.0</code>.
+    </li>
+    <li>
+      <strong>Test with params</strong> runs the definition and shows the events it read, the
+      items it left out and why. Fetched pages are cached for about five minutes, so tuning a
+      selector doesn’t hit the site again.
+    </li>
+    <li>
+      Definitions can be exported and imported, a pasted calendar URL suggests the adapters that
+      match its host, and a command-line runner tries a pipeline definition outside the app.
+    </li>
+  </ul>
+
+  <h2 id="fetching">Safe fetching</h2>
+  <p>
+    Adapters fetch URLs that users type in, so a careless fetcher would let anyone with an account
+    probe the network calsync runs on.
+  </p>
+  <ol class="checks">
+    {
+      fetching.map(([name, text]) => (
+        <li>
+          <strong>{name}.</strong> {text}
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2 id="calendar">Careful with your calendar</h2>
+  <p>
+    calsync writes to a calendar people rely on, so it is conservative about what it changes.
+  </p>
+  <ol class="checks">
+    {
+      calendar.map(([name, text]) => (
+        <li>
+          <strong>{name}.</strong> {text}
+        </li>
+      ))
+    }
+  </ol>
+  <p>
+    The Google refresh token is encrypted before it is stored, and access tokens stay in memory.
+    Feeds can’t require a login, because calendar apps can’t sign in, so each feed URL carries a
+    long random token instead. Event UIDs stay stable, so subscribed apps update events in place.
+  </p>
+
+  <h2 id="delivery">Delivery</h2>
+  <ul>
+    <li>CI runs ruff, the test suite and a strict build of the docs site on every change.</li>
+    <li>
+      Images are built for amd64 and arm64. Before publishing, each is smoke-tested: headless
+      Chromium has to start, and <code>/healthz</code> has to answer.
+    </li>
+    <li>The docs cover setup, every setting, the adapter format and the JSON API.</li>
+  </ul>
+
+  <h2 id="stack">Tech stack</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Layer</th><th scope="col">Technology</th></tr>
+      </thead>
+      <tbody>
+        {stack.map(([layer, tech]) => <tr><td>{layer}</td><td>{tech}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="links">Links</h2>
+  <ul class="links">
+    <li><a href={REPO_URL}>cvillarr23/calsync</a>: source, issues and releases</li>
+    <li><a href={DOCS_URL}>Documentation</a>: setup, adapters, sync and the API</li>
+  </ul>
+  <h3>Start here</h3>
+  <ul class="repos">
+    {
+      docs.map(([name, url, summary]) => (
+        <li>
+          <a href={url}>{name}</a>
+          <span>{summary}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  .hero {
+    padding-bottom: 1rem;
+  }
+  .eyebrow {
+    margin: 2.5rem 0 0;
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    margin-top: 0.25rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .button:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .button.primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .toc {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .note {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .checks {
+    padding-left: 1.25rem;
+  }
+  .checks li {
+    margin-bottom: 0.5rem;
+  }
+  .links,
+  .repos {
+    padding-left: 1.25rem;
+  }
+  .repos li {
+    margin-bottom: 0.5rem;
+  }
+  .repos span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>
