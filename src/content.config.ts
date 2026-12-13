@@ -24,10 +24,38 @@ const experience = defineCollection({
     // YYYY-MM, or omit for a current role.
     end: z.string().regex(/^\d{4}-\d{2}$/).optional(),
     location: z.string().optional(),
-    summary: z.string(),
+    // Optional one-line context; the highlights go in the Markdown body as bullets.
+    summary: z.string().optional(),
     tech: z.array(z.string()).default([]),
     links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+    // A path on this site, e.g. /experience/legalzoom. Shown as "Read the case study".
+    caseStudy: z.string().startsWith('/').optional(),
   }),
 });
 
-export const collections = { profile, experience };
+// One file per case study, rendered at /experience/<file name>.
+const caseStudies = defineCollection({
+  loader: glob({ base: './src/content/case-studies', pattern: '*.md' }),
+  schema: z.object({
+    title: z.string(),
+    company: z.string(),
+    intro: z.string(),
+    // date is YYYY-MM
+    timeline: z.array(
+      z.object({ date: z.string().regex(/^\d{4}-\d{2}$/), role: z.string(), note: z.string() }),
+    ),
+    projects: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        problem: z.string(),
+        did: z.string(),
+        result: z.string(),
+        tech: z.array(z.string()),
+      }),
+    ),
+    skills: z.array(z.object({ group: z.string(), items: z.array(z.string()) })),
+  }),
+});
+
+export const collections = { profile, experience, caseStudies };

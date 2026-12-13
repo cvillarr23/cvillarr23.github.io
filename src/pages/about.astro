@@ -36,7 +36,8 @@ const month = (ym: string) => {
             <time datetime={r.start}>{month(r.start)}</time> – {r.end ? <time datetime={r.end}>{month(r.end)}</time> : 'present'}
             {r.location && <> · {r.location}</>}
           </p>
-          <p>{r.summary}</p>
+          {r.summary && <p>{r.summary}</p>}
+          {r.caseStudy && <p><a href={r.caseStudy}>Read the case study →</a></p>}
           <r.Content />
           {r.tech.length > 0 && (
             <ul class="tags" aria-label="Technologies">
