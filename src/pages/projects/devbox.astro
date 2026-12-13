@@ -1,0 +1,346 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import type { ScreenshotId } from '../../data/screenshots';
+import { GITHUB_URL } from '../../config';
+
+const REPO_URL = `${GITHUB_URL}/devbox`;
+const DOCS = `${REPO_URL}/blob/main/docs`;
+
+const sections = [
+  { id: 'problem', title: 'The problem' },
+  { id: 'how-it-works', title: 'How it works' },
+  { id: 'safety', title: 'Running agents safely' },
+  { id: 'coordination', title: 'Coordinating sessions' },
+  { id: 'operations', title: 'Operations' },
+  { id: 'features', title: 'Features' },
+  { id: 'stack', title: 'Tech stack' },
+  { id: 'links', title: 'Links' },
+];
+
+interface Feature {
+  id: string;
+  title: string;
+  text: string;
+  shots?: ScreenshotId[];
+}
+
+const features: Feature[] = [
+  {
+    id: 'pm-workspace',
+    title: 'PM workspace',
+    text: 'A session with children gets a rail listing each child’s state, branch, PR and unread messages. The selected child’s terminal shows read-only, with its pending prompt flagged, so I can see where it is stuck without leaving the PM’s page.',
+    shots: ['devbox-pm-workspace'],
+  },
+  {
+    id: 'dashboard',
+    title: 'Dashboard',
+    text: 'Every session as a card, grouped by parent: its agent, state, environment, last activity and unread messages, and a PM’s count of children by state. It works at phone width, which is where I check on long runs.',
+    shots: ['devbox-dashboard', 'devbox-dashboard-phone'],
+  },
+  {
+    id: 'browser',
+    title: 'Shared browser',
+    text: 'Chrome starts only when a session asks for it and keeps one signed-in profile. I watch it over web VNC; agents open pages in it, drive it with Claude in Chrome, and reach a session’s dev server through `devbox forward`.',
+  },
+  {
+    id: 'environments',
+    title: 'Environments',
+    text: 'A session can run in the devbox container, on an SSH host or in a Kubernetes pod. Remote targets get a small user-scoped helper; status, notes and links travel over a separate control connection, and a lost target is marked disconnected instead of followed.',
+  },
+  {
+    id: 'clipboard',
+    title: 'Clipboard',
+    text: 'Browser terminals can’t reach a system clipboard, so devbox ships copy-only `clip`, `xclip`, `xsel` and `wl-copy` that send a terminal clipboard escape sequence; the browser then sets the local clipboard. Reads fail on purpose.',
+  },
+];
+
+const safety = [
+  ['One user per instance', 'Each installation serves one trusted user. To give several people an environment, deploy one each.'],
+  ['No credentials in the image', 'Agent logins, GitHub CLI tokens and the Chrome profile live in a persistent home volume, never in the image.'],
+  ['A sandbox that still works', 'Codex sandboxes its commands with Linux namespaces, which default container policies block. Devbox ships its own AppArmor profile and a seccomp policy derived from Docker’s default that allows only the namespace and mount calls; the UID stays unprivileged and outer capabilities stay dropped.'],
+  ['Little exposed', 'Only the HTTP gateway listens on the network. Terminals, VNC and forwarded ports listen on loopback, and remote helpers accept no inbound connections.'],
+  ['Typing only what the screen confirms', 'When I answer an agent’s prompt from the dashboard, devbox checks the dialog text and the label of the key it is about to press before every keystroke. Agents can’t call those routes, and every attempt is logged.'],
+  ['Pinned agents', 'Claude Code and Codex versions are pinned in the image with self-update off, and change only through a release.'],
+];
+
+const stack = [
+  ['Gateway and API', 'Python, aiohttp'],
+  ['Web UI', 'HTML and plain JavaScript'],
+  ['Terminals', 'ttyd, Zellij'],
+  ['Shared browser', 'Chrome, Xvfb, x11vnc, websockify, noVNC'],
+  ['Agents', 'Claude Code, Codex, with hooks, skills and an MCP server'],
+  ['Deployment', 'Docker Compose, Kubernetes with Kustomize'],
+  ['Images and CI', 'GitHub Actions, multi-arch images on GHCR'],
+  ['Isolation', 'AppArmor, seccomp, Bubblewrap (Codex’s sandbox)'],
+  ['Sign-in', 'Access token, an auth proxy or Cloudflare Access'],
+  ['Notifications', 'ntfy'],
+];
+
+const docs = [
+  ['README', `${REPO_URL}#readme`, 'Quick starts for Docker, macOS and Kubernetes'],
+  ['Configuration', `${DOCS}/configuration.md`, 'Messages, spawning, the PM workspace, acting as the user, network behaviour'],
+  ['Operations', `${DOCS}/operations.md`, 'Storage, backup and restore, the two-pod layout, releases'],
+  ['Host Chrome', `${DOCS}/host-chrome.md`, 'How agents reach a browser, and the options tested'],
+  ['Design: PM workspace', `${DOCS}/design/pm-workspace.md`, 'Why and how a PM sees and answers its children'],
+  ['Design: session runtime', `${DOCS}/design/session-runtime.md`, 'Splitting the gateway from the sessions'],
+];
+---
+
+<Layout
+  title="Devbox"
+  description="Case study: a self-hosted development environment for running coding agents in parallel."
+>
+  <header class="hero">
+    <p class="eyebrow">Case study</p>
+    <h1>Devbox</h1>
+    <p class="lede">
+      A self-hosted development environment for running coding agents: browser terminals, Claude
+      Code and Codex status, messages between sessions, and a shared Chrome.
+    </p>
+    <div class="actions">
+      <a class="button primary" href={REPO_URL}>Repository</a>
+      <a class="button" href={`${REPO_URL}#readme`}>Docs</a>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+    </ol>
+  </nav>
+
+  <h2 id="problem">The problem</h2>
+  <p>
+    I run several Claude Code and Codex sessions at once, often from a phone. Each needs a terminal
+    that survives my browser closing, a browser it can drive, and a way to tell me it is stuck. A
+    laptop full of terminal tabs gives none of that, and it doesn’t follow me.
+  </p>
+  <p>
+    So I built devbox: one place to start sessions, see what every agent is doing, answer it, and
+    let one agent coordinate the others. I use it to build my projects, including this site.
+  </p>
+
+  <h2 id="how-it-works">How it works</h2>
+  <p>
+    A gateway serves the web UI and API and proxies each session’s terminal. A session is a Zellij
+    session behind ttyd, so it keeps running when the browser goes away. Agents report what they
+    are doing through hooks.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Part</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Gateway</td><td>Python aiohttp server: the dashboard, session pages, the API, sign-in, and a proxy for terminals and the browser.</td></tr>
+        <tr><td>Sessions</td><td>Zellij sessions reached through ttyd, in the container, on an SSH host or in a Kubernetes pod.</td></tr>
+        <tr><td>Workers pod</td><td>Optional on Kubernetes. It runs the sessions, so restarting the gateway (20 to 30 seconds) ends nothing. The gateway reaches it with an exec-only Role, and an agent’s call made during a restart waits instead of failing.</td></tr>
+        <tr><td>Shared browser</td><td>Chrome on demand with one persistent profile, viewed over noVNC.</td></tr>
+        <tr><td>Agent tooling</td><td>Hooks for status and messages, a CLI, an MCP server and a skills plugin, so Claude Code and Codex can use devbox themselves.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="safety">Running agents safely</h2>
+  <p>
+    Coding agents run shell commands, so the environment around them matters as much as the
+    agents’ own permission prompts.
+  </p>
+  <ol class="checks">
+    {
+      safety.map(([name, text]) => (
+        <li>
+          <strong>{name}.</strong> {text}
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2 id="coordination">Coordinating sessions</h2>
+  <p>
+    The part I use most is one agent acting as a project manager for others. A PM session spawns
+    children, briefs them, answers their questions and reviews their pull requests, and devbox
+    keeps it informed without it polling.
+  </p>
+  <ul>
+    <li>
+      <strong>Status.</strong> Hooks report working, waiting, done and exit, and devbox also detects
+      Claude Code and Codex processes without them, never reading a transcript. With ntfy set up, a
+      waiting or finished session sends a push notification that carries no prompt text.
+    </li>
+    <li>
+      <strong>Spawning.</strong> <code>devbox spawn</code> starts a child in its own git worktree
+      with a chosen agent, model, effort and permission mode. Children open draft PRs and mark them
+      ready when they are done.
+    </li>
+    <li>
+      <strong>Messages.</strong> <code>devbox-msg</code> sends questions, blockers, reviews and
+      done notices between a parent, its children and their siblings. An urgent message holds an
+      agent’s stop until it has read it, and an idle agent gets a one-line nudge.
+    </li>
+    <li>
+      <strong>Digest.</strong> PR state changes, opened and closed prompts, and ended children reach
+      the PM as one batched update; a merge, failed checks or a new prompt wakes it.
+    </li>
+    <li>
+      <strong>Notes.</strong> Each session has a notepad shared by the sidebar and the CLI. Before
+      a restart, an agent writes a hand-off there, so the next session starts from the notes
+      instead of re-reading a long conversation.
+    </li>
+    <li>
+      <strong>Merging stays mine.</strong> A PM can be set to merge its children’s PRs once they are
+      ready, but only I can turn that on, from the PM’s page.
+    </li>
+  </ul>
+
+  <h2 id="operations">Operations</h2>
+  <ul>
+    <li>
+      Home, agent logins, the Chrome profile and session state persist. After a restart devbox
+      recreates each session and resumes its agent’s last conversation.
+    </li>
+    <li>Backups are compressed archives with checksums, taken on a schedule; restore is documented.</li>
+    <li>
+      Images are built for amd64 and arm64. A pull request from the repository publishes its own
+      image, so a change runs in a real pod before it merges.
+    </li>
+    <li>
+      An upgrade restarts the sessions, so a release candidate must first survive a restart on a
+      staging instance with each session reconnected and its conversation resumed.
+    </li>
+  </ul>
+
+  <h2 id="features">Features</h2>
+  <p class="muted">
+    Screens are from a demo instance with made-up sessions. Its agents are stand-ins that report
+    their state through devbox’s own hooks.
+  </p>
+  {
+    features.map((f) => (
+      <section class="feature" aria-labelledby={`feature-${f.id}`}>
+        <h3 id={`feature-${f.id}`}>{f.title}</h3>
+        <p set:html={f.text.replace(/`([^`]+)`/g, (_, code) => `<code>${code}</code>`)} />
+        {f.shots && (
+          <div class:list={['shots', { pair: f.shots.length > 1 }]}>
+            {f.shots.map((id) => <Screenshot id={id} />)}
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <h2 id="stack">Tech stack</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Layer</th><th scope="col">Technology</th></tr>
+      </thead>
+      <tbody>
+        {stack.map(([layer, tech]) => <tr><td>{layer}</td><td>{tech}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="links">Links</h2>
+  <ul class="links">
+    <li><a href={REPO_URL}>cvillarr23/devbox</a>: source, issues and releases</li>
+  </ul>
+  <h3>Documentation</h3>
+  <ul class="repos">
+    {
+      docs.map(([name, url, summary]) => (
+        <li>
+          <a href={url}>{name}</a>
+          <span>{summary}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  .hero {
+    padding-bottom: 1rem;
+  }
+  .eyebrow {
+    margin: 2.5rem 0 0;
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    margin-top: 0.25rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .button:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .button.primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .toc {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checks {
+    padding-left: 1.25rem;
+  }
+  .checks li {
+    margin-bottom: 0.5rem;
+  }
+  .feature h3 {
+    margin-top: 2rem;
+  }
+  .shots.pair {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 0 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 40rem) {
+    .shots.pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .links,
+  .repos {
+    padding-left: 1.25rem;
+  }
+  .repos li {
+    margin-bottom: 0.5rem;
+  }
+  .repos span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

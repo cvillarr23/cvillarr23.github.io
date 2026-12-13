@@ -1,4 +1,7 @@
 import type { ImageMetadata } from 'astro';
+import devboxDashboard from '../assets/screenshots/devbox-dashboard.png';
+import devboxDashboardPhone from '../assets/screenshots/devbox-dashboard-phone.png';
+import devboxPmWorkspace from '../assets/screenshots/devbox-pm-workspace.png';
 import gamedayLineup from '../assets/screenshots/gameday-lineup.png';
 import gamedayLive from '../assets/screenshots/gameday-live.png';
 import gamedayPhone from '../assets/screenshots/gameday-phone.png';
@@ -14,11 +17,41 @@ export interface Screenshot {
   /** The product feature the screen shows. */
   feature: string;
   /** Storybook story the image was captured from (fantasy-web-ui). */
-  storyId: string;
+  storyId?: string;
+  /** Where a capture without a Storybook story came from. */
+  source?: string;
 }
 
-// Captured from the fantasy-web-ui Storybook, which runs on fake fixtures only.
+// Devbox screens come from a throwaway demo instance with made-up sessions. Its
+// agents are stand-ins that report state through devbox's own hooks. The
+// dashboard captures hide each card's Folder and Repository rows, which showed
+// the demo's scratch paths.
+const DEVBOX_DEMO = 'devbox 0.2.8 demo instance, stand-in agents';
+
+// Fantasy screens are captured from the fantasy-web-ui Storybook, which runs on
+// fake fixtures only.
 export const screenshots = [
+  {
+    id: 'devbox-pm-workspace',
+    image: devboxPmWorkspace,
+    alt: 'Devbox PM session page: a rail lists three child sessions with their states (one waiting on a permission prompt, one working, one done), the selected child’s terminal shows read-only with its pending “Run the test suite?” prompt, and a sidebar shows the PM’s agent status and release notes.',
+    feature: 'PM workspace: child states, read-only terminal preview and session notes',
+    source: DEVBOX_DEMO,
+  },
+  {
+    id: 'devbox-dashboard',
+    image: devboxDashboard,
+    alt: 'Devbox dashboard grouped by parent session: a PM card shows it is working with two unread messages and three children (one waiting, one working, one done), above cards for each child with its own state badge.',
+    feature: 'Session dashboard grouped by parent',
+    source: DEVBOX_DEMO,
+  },
+  {
+    id: 'devbox-dashboard-phone',
+    image: devboxDashboardPhone,
+    alt: 'The devbox dashboard on a phone-width screen, with the PM session card stacked above its children’s summary.',
+    feature: 'Dashboard on a phone',
+    source: DEVBOX_DEMO,
+  },
   {
     id: 'gameday-lineup',
     image: gamedayLineup,
