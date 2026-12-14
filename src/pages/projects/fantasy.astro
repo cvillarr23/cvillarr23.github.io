@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageToc from '../../components/PageToc.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import Screenshot from '../../components/Screenshot.astro';
 import type { ScreenshotId } from '../../data/screenshots';
@@ -130,11 +131,7 @@ const stack = [
     </div>
   </header>
 
-  <nav class="toc" aria-label="On this page">
-    <ol>
-      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
-    </ol>
-  </nav>
+  <PageToc sections={sections} />
 
   <h2 id="problem">The problem</h2>
   <p>
@@ -330,20 +327,6 @@ const stack = [
   }
   .button.disabled:hover {
     background: none;
-  }
-  .toc {
-    padding: 1rem 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .toc ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
   .disclaimer {
     padding: 0.75rem 1rem;
