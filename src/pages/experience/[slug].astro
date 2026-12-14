@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
+import PageToc from '../../components/PageToc.astro';
 import Timeline from '../../components/Timeline.astro';
 import CaseCard from '../../components/CaseCard.astro';
 
@@ -24,11 +25,7 @@ const sections = [
   <h1>{title}</h1>
   <p class="lede">{intro}</p>
 
-  <nav class="toc" aria-label="On this page">
-    <ol>
-      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
-    </ol>
-  </nav>
+  <PageToc sections={sections} />
 
   <h2 id="timeline">Timeline</h2>
   <Timeline items={timeline} />
@@ -58,20 +55,6 @@ const sections = [
 </Layout>
 
 <style>
-  .toc {
-    padding: 1rem 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .toc ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
   .cases {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));

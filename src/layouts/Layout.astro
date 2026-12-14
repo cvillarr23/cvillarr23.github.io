@@ -157,6 +157,19 @@ const ogImage = new URL('/og.png', SITE_URL).href;
     padding-bottom: 3rem;
   }
 
+  /* Long pages with a table of contents give it a left column on wide screens. */
+  @media (min-width: 68rem) {
+    main:has(> .page-toc) {
+      padding-left: calc(var(--gutter) + 16rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   /* Content sits above the background art. */
   header.site,
   main,

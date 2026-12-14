@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageToc from '../../components/PageToc.astro';
 import { GITHUB_URL } from '../../config';
 
 const REPO_URL = `${GITHUB_URL}/calsync`;
@@ -76,11 +77,7 @@ const docs = [
     </div>
   </header>
 
-  <nav class="toc" aria-label="On this page">
-    <ol>
-      {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
-    </ol>
-  </nav>
+  <PageToc sections={sections} />
 
   <p class="note">
     calsync is early. It runs my own calendars, and this page covers only what is built.
@@ -263,20 +260,6 @@ const docs = [
   .button.primary {
     background: var(--accent);
     color: var(--accent-fg);
-  }
-  .toc {
-    padding: 1rem 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .toc ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
   .note {
     padding: 0.75rem 1rem;

@@ -1,0 +1,171 @@
+---
+// "On this page" for long pages. On wide screens it is a sticky left column
+// that highlights the section in view and fills a progress line as you
+// scroll; on narrow screens it is a box under the page header.
+interface Props {
+  sections: { id: string; title: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<aside class="page-toc">
+  <nav aria-label="On this page">
+    <p class="label">On this page</p>
+    <div class="list">
+      <span class="track" aria-hidden="true"><span class="fill"></span></span>
+      <ol>
+        {sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+      </ol>
+    </div>
+    <a class="top" href="#main">Back to top ↑</a>
+  </nav>
+</aside>
+
+<script is:inline>
+  const initPageToc = () => {
+    const toc = document.querySelector('.page-toc');
+    if (!toc) return;
+    const links = [...toc.querySelectorAll('ol a')];
+    const targets = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
+    const fill = toc.querySelector('.fill');
+    let queued = false;
+    const update = () => {
+      queued = false;
+      // The current section is the last heading above a line a third of the way down the screen.
+      const line = innerHeight / 3;
+      let current = targets[0];
+      for (const t of targets) if (t.getBoundingClientRect().top <= line) current = t;
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      if (atEnd) current = targets[targets.length - 1];
+      for (const a of links) {
+        if (current && a.hash === '#' + current.id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+      const max = document.documentElement.scrollHeight - innerHeight;
+      fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 1})`;
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+  };
+  // The headings come after this script, so wait until the page is parsed.
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', initPageToc);
+  else initPageToc();
+</script>
+
+<style>
+  .page-toc nav {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .label {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .track,
+  .top {
+    display: none;
+  }
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    color: var(--accent);
+  }
+
+  /* Wide screens: a sticky column beside the content. Layout pads <main> to make room. */
+  @media (min-width: 68rem) {
+    .page-toc {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--gutter);
+      width: 13rem;
+    }
+    .page-toc nav {
+      position: sticky;
+      top: 1.5rem;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      margin-top: 2.5rem;
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+    .list {
+      position: relative;
+      padding-left: 1rem;
+    }
+    /* A thin rail with a green fill that grows as the page scrolls. */
+    .track {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0.25rem;
+      bottom: 0.25rem;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .fill {
+      display: block;
+      height: 100%;
+      background: linear-gradient(var(--green), var(--mustard), var(--orange));
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    ol {
+      display: grid;
+      gap: 0.125rem;
+    }
+    li a {
+      display: block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 0.5rem;
+      color: var(--muted);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      text-decoration: none;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    li a:hover {
+      color: var(--fg);
+      background: color-mix(in srgb, var(--surface) 70%, transparent);
+    }
+    li a[aria-current] {
+      color: var(--fg);
+      font-weight: 700;
+      background: var(--chip-1);
+    }
+    .top {
+      display: inline-block;
+      margin: 1rem 0 0 1.6rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+    .top:hover {
+      color: var(--accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    li a {
+      transition: none;
+    }
+  }
+</style>
