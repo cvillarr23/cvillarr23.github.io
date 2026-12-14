@@ -1,9 +1,7 @@
 ---
-homeIntro: Software I’ve built on my own, and how each piece works.
+homeIntro: Backend engineer who loves building scalable solutions that integrate AI to accelerate development
 aboutIntro: >-
-  I’m Conor Villarreal, a senior software engineer at LegalZoom. I use AI to
-  build systems that let a team ship faster, then lead the launches that run on
-  them.
+  I’m Conor Villarreal, a senior software engineer at LegalZoom. 
 education:
   - degree: BS, Computer Science
     school: University of Wisconsin–Madison
