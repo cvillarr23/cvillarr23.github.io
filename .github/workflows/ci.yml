@@ -37,9 +37,11 @@ jobs:
           name: dist
           path: dist
       # Internal links and assets: offline, strict. Passes before the domain is live.
+      # --index-files resolves a directory link such as /about/#experience to its
+      # index.html, so the fragment is checked against that page.
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress --root-dir ${{ github.workspace }}/dist --include-fragments 'dist/**/*.html'
+          args: --offline --no-progress --root-dir ${{ github.workspace }}/dist --include-fragments --index-files index.html 'dist/**/*.html'
           fail: true
       # External links: network, with retries (see lychee.toml). Links to this site
       # (canonical, og:url) are remapped to dist/, so a page the PR adds passes

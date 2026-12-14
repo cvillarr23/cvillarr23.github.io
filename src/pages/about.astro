@@ -54,6 +54,18 @@ const month = (ym: string) => {
     </section>
   )}
 
+  {profile.data.education.length > 0 && (
+    <section aria-labelledby="education">
+      <h2 id="education">Education</h2>
+      {profile.data.education.map((e) => (
+        <article class="role">
+          <h3>{e.degree}, {e.school}</h3>
+          {(e.start || e.end) && <p class="meta">{[e.start, e.end].filter(Boolean).join(' – ')}</p>}
+        </article>
+      ))}
+    </section>
+  )}
+
   <h2>Contact</h2>
   <ul>
     <li><a href={GITHUB_URL}>GitHub</a></li>
