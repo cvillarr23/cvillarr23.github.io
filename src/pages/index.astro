@@ -2,11 +2,31 @@
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { projects } from '../data/projects';
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { GITHUB_URL, LINKEDIN_URL, SITE_NAME, SITE_URL } from '../config';
 
 const profile = await getEntry('profile', 'profile');
 if (!profile) throw new Error('Missing src/content/profile.md');
+const { homeIntro, resumeUrl, education } = profile.data;
+
+// The current role is the newest experience entry without an end date.
+const current = (await getCollection('experience'))
+  .map((entry) => entry.data)
+  .filter((role) => !role.end)
+  .sort((a, b) => b.start.localeCompare(a.start))[0];
+
+// A one-line blurb for it: its summary, else its case study's short description.
+const study = current?.caseStudy
+  ? await getEntry('caseStudies', current.caseStudy.split('/').filter(Boolean).pop() ?? '')
+  : undefined;
+const blurb = current?.summary ?? study?.data.description;
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const month = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+};
+const years = (start?: string, end?: string) => [start, end].filter(Boolean).join(' – ');
 
 // Structured data so search engines connect this site to the person and profiles.
 const person = {
@@ -14,8 +34,13 @@ const person = {
   '@type': 'Person',
   name: SITE_NAME,
   url: SITE_URL,
-  jobTitle: 'Senior Software Engineer',
-  worksFor: { '@type': 'Organization', name: 'LegalZoom' },
+  ...(current && {
+    jobTitle: current.role,
+    worksFor: { '@type': 'Organization', name: current.company },
+  }),
+  ...(education.length > 0 && {
+    alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school })),
+  }),
   sameAs: [GITHUB_URL, LINKEDIN_URL],
 };
 ---
@@ -23,7 +48,42 @@ const person = {
 <Layout description="Projects by Conor Villarreal, a senior software engineer, with how each one is built and run.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <h1>{SITE_NAME}</h1>
-  <p class="lede">{profile.data.homeIntro}</p>
+  {current && <p class="role">{current.role} at {current.company}</p>}
+  <p class="lede">{homeIntro}</p>
+  <ul class="quick-links">
+    <li><a href="/about/#experience">Experience</a></li>
+    {current?.caseStudy && <li><a href={current.caseStudy}>{current.company} case study</a></li>}
+    {resumeUrl && <li><a href={resumeUrl}>Résumé</a></li>}
+  </ul>
+
+  {
+    (current || education.length > 0) && (
+      <section class="work" aria-labelledby="work">
+        <h2 id="work">Work and education</h2>
+        {current && (
+          <div class="item">
+            <h3>{current.role}, {current.company}</h3>
+            <p class="meta">
+              <time datetime={current.start}>{month(current.start)}</time> – present
+              {current.location && <> · {current.location}</>}
+            </p>
+            {blurb && <p>{blurb}</p>}
+            <p>
+              {current.caseStudy && <a href={current.caseStudy}>Read the case study →</a>}
+              {current.caseStudy && ' · '}
+              <a href="/about/#experience">All experience →</a>
+            </p>
+          </div>
+        )}
+        {education.map((e) => (
+          <div class="item">
+            <h3>{e.degree}, {e.school}</h3>
+            {(e.start || e.end) && <p class="meta">{years(e.start, e.end)}</p>}
+          </div>
+        ))}
+      </section>
+    )
+  }
 
   <h2 id="projects">Projects</h2>
   <div class="grid">
@@ -32,6 +92,34 @@ const person = {
 </Layout>
 
 <style>
+  .role {
+    margin: -0.5rem 0 0.5rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+  }
+  .work .item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .work h3 {
+    margin: 0 0 0.25rem;
+  }
+  .work p {
+    margin: 0.25rem 0 0;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));

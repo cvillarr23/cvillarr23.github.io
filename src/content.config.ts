@@ -10,6 +10,17 @@ const profile = defineCollection({
     aboutIntro: z.string(),
     // A path under public/ (e.g. /resume.pdf) or a full URL. Omit to hide the link.
     resumeUrl: z.string().optional(),
+    // Degrees, newest first. Years are YYYY.
+    education: z
+      .array(
+        z.object({
+          degree: z.string(),
+          school: z.string(),
+          start: z.string().regex(/^\d{4}$/).optional(),
+          end: z.string().regex(/^\d{4}$/).optional(),
+        }),
+      )
+      .default([]),
   }),
 });
 

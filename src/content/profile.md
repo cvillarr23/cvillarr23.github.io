@@ -4,6 +4,11 @@ aboutIntro: >-
   I’m Conor Villarreal, a senior software engineer at LegalZoom. I use AI to
   build systems that let a team ship faster, then lead the launches that run on
   them.
+education:
+  - degree: BS, Computer Science
+    school: University of Wisconsin–Madison
+    start: '2018'
+    end: '2023'
 ---
 
 I studied computer science at the University of Wisconsin–Madison. I interned
