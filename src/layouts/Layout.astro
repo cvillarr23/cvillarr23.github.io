@@ -1,6 +1,9 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import BackgroundArt from '../components/BackgroundArt.astro';
+import '@fontsource-variable/figtree';
+import '@fontsource/righteous/400.css';
 import { SITE_NAME, SITE_URL } from '../config';
 
 interface Props {
@@ -23,7 +26,8 @@ const ogImage = new URL('/og.png', SITE_URL).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#a4532c" />
+    <meta name="theme-color" content="#2f6b45" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#142019" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
     <link rel="canonical" href={canonical} />
@@ -49,6 +53,8 @@ const ogImage = new URL('/og.png', SITE_URL).href;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <div class="stripe-band" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <BackgroundArt />
     <Header />
     <main id="main">
       <slot />
@@ -58,35 +64,64 @@ const ogImage = new URL('/og.png', SITE_URL).href;
 </html>
 
 <style is:global>
+  /* Palette: fern green first, with 70s mustard, burnt orange, dusty rose and
+     teal, on warm paper. Text pairs meet WCAG AA in both modes. */
   :root {
-    --bg: #faf7f2;
-    --surface: #f1ebe2;
-    --fg: #241e18;
-    --muted: #5e5246;
-    --border: #d9cfc2;
-    --accent: #a4532c;
-    --accent-fg: #ffffff;
-    --series-2: #2f6b7c;
-    --code-bg: #ebe3d7;
+    --bg: #f5efdf;
+    --surface: #ebe2c8;
+    --fg: #1e2b22;
+    --muted: #55604a;
+    --border: #d3c7a3;
+    --accent: #2f6b45;
+    --accent-fg: #f5efdf;
+    --green: #2f6b45;
+    --sage: #8fb38a;
+    --olive: #7d8b3a;
+    --mustard: #d9a32b;
+    --orange: #c8612b;
+    --rose: #cf7f74;
+    --teal: #2b7a78;
+    --chip-1: #d9e6cf;
+    --chip-2: #f1dea3;
+    --chip-3: #f2cdb3;
+    --chip-4: #c9e1dd;
+    --chip-5: #efd2cc;
+    --series-2: #b5561f;
+    --code-bg: #e6dcbf;
+    --art-opacity: 0.7;
     --measure: 42rem;
     --wide: 64rem;
     --gutter: 1rem;
-    --radius: 0.5rem;
-    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --radius: 0.75rem;
+    --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-name: 'Righteous', 'Figtree Variable', system-ui, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1b1713;
-      --surface: #262019;
-      --fg: #eee6dc;
-      --muted: #b4a796;
-      --border: #3d342a;
-      --accent: #df9a73;
-      --accent-fg: #1b1713;
-      --series-2: #8cc2d0;
-      --code-bg: #2e2720;
+      --bg: #142019;
+      --surface: #1d2b22;
+      --fg: #efe7d2;
+      --muted: #b3b597;
+      --border: #34473a;
+      --accent: #8fcf9a;
+      --accent-fg: #142019;
+      --green: #4f8f5e;
+      --sage: #8fcf9a;
+      --olive: #a3b25a;
+      --mustard: #e8bd4f;
+      --orange: #e88a52;
+      --rose: #e8a79c;
+      --teal: #6cc3bd;
+      --chip-1: #26412f;
+      --chip-2: #4a3c16;
+      --chip-3: #4d2b18;
+      --chip-4: #183f3d;
+      --chip-5: #4a2b28;
+      --series-2: #e88a52;
+      --code-bg: #213328;
+      --art-opacity: 0.6;
     }
   }
 
@@ -101,6 +136,7 @@ const ogImage = new URL('/og.png', SITE_URL).href;
   }
 
   body {
+    position: relative;
     margin: 0;
     background: var(--bg);
     color: var(--fg);
@@ -121,6 +157,64 @@ const ogImage = new URL('/og.png', SITE_URL).href;
     padding-bottom: 3rem;
   }
 
+  /* Content sits above the background art. */
+  header.site,
+  main,
+  footer.site {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The 70s band across the top of every page. */
+  .stripe-band {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: repeat(4, 4px);
+  }
+  .stripe-band i:nth-child(1) {
+    background: var(--green);
+  }
+  .stripe-band i:nth-child(2) {
+    background: var(--mustard);
+  }
+  .stripe-band i:nth-child(3) {
+    background: var(--orange);
+  }
+  .stripe-band i:nth-child(4) {
+    background: var(--rose);
+  }
+
+  /* Your name gets the display face; everything else stays in Figtree. */
+  .name-mark {
+    font-family: var(--font-name);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  /* Technology tags cycle through tinted chips. */
+  .tags li {
+    background: var(--chip-1);
+    color: var(--fg);
+  }
+  .tags li:nth-child(5n + 2) {
+    background: var(--chip-2);
+  }
+  .tags li:nth-child(5n + 3) {
+    background: var(--chip-3);
+  }
+  .tags li:nth-child(5n + 4) {
+    background: var(--chip-4);
+  }
+  .tags li:nth-child(5n + 5) {
+    background: var(--chip-5);
+  }
+
+  ::selection {
+    background: var(--chip-2);
+    color: var(--fg);
+  }
+
   main :where(p, ul, ol, h1, h2, h3, .prose) {
     max-width: var(--measure);
   }
@@ -128,7 +222,9 @@ const ogImage = new URL('/og.png', SITE_URL).href;
   h1,
   h2,
   h3 {
-    line-height: 1.25;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -155,6 +251,7 @@ const ogImage = new URL('/og.png', SITE_URL).href;
 
   a:hover {
     text-decoration-thickness: 2px;
+    text-decoration-color: var(--mustard);
   }
 
   :focus-visible {
