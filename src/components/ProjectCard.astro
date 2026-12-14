@@ -20,10 +20,31 @@ const { title, href, summary, tags } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1.25rem;
+    padding: 1.5rem 1.25rem 1.25rem;
+    overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
+  }
+  /* A colour band across the top, cycling through the palette card by card. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.4rem;
+    background: var(--band, var(--green));
+  }
+  .card:nth-child(5n + 2) {
+    --band: var(--mustard);
+  }
+  .card:nth-child(5n + 3) {
+    --band: var(--orange);
+  }
+  .card:nth-child(5n + 4) {
+    --band: var(--teal);
+  }
+  .card:nth-child(5n + 5) {
+    --band: var(--rose);
   }
   .card:hover {
     border-color: var(--accent);

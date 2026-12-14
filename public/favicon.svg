@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <style>
-    rect { fill: #a4532c }
-    text { fill: #fff }
-    @media (prefers-color-scheme: dark) { rect { fill: #df9a73 } text { fill: #1b1713 } }
-  </style>
-  <rect width="64" height="64" rx="12"/>
-  <text x="32" y="44" font-family="system-ui, sans-serif" font-size="32" font-weight="700" text-anchor="middle">CV</text>
+  <rect width="64" height="64" rx="14" fill="#2f6b45"/>
+  <g transform="translate(8 6) scale(2)">
+    <path d="M12 24 C12 16 12 9 12 3" stroke="#f5efdf" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M12 9 C8 8 5 5 5 2.5 C9 2.5 12 5 12 9 Z" fill="#f5efdf"/>
+    <path d="M12 14 C16 13 19 10 19 7.5 C15 7.5 12 10 12 14 Z" fill="#d9a32b"/>
+    <path d="M12 19 C8 18 5 15 5 12.5 C9 12.5 12 15 12 19 Z" fill="#8fb38a"/>
+  </g>
 </svg>

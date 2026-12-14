@@ -1,5 +1,6 @@
 ---
 import { SITE_NAME } from '../config';
+import SprigMark from './SprigMark.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = [
@@ -12,7 +13,7 @@ const isCurrent = (href: string) =>
 ---
 
 <header class="site">
-  <a class="name" href="/">{SITE_NAME}</a>
+  <a class="name name-mark" href="/"><SprigMark size={22} />{SITE_NAME}</a>
   <nav aria-label="Main">
     {
       links.map((link) => (
@@ -35,8 +36,11 @@ const isCurrent = (href: string) =>
     border-bottom: 1px solid var(--border);
   }
   .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--fg);
-    font-weight: 700;
+    font-size: 1.2rem;
     text-decoration: none;
   }
   nav {
@@ -51,7 +55,8 @@ const isCurrent = (href: string) =>
   nav a[aria-current='page'] {
     color: var(--fg);
     text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
+    text-decoration-color: var(--mustard);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
   }
 </style>

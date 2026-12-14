@@ -1,0 +1,21 @@
+---
+// The site's mark: a three-leaf sprig in the palette's green, sage and mustard.
+interface Props {
+  size?: number;
+}
+
+const { size = 20 } = Astro.props;
+---
+
+<svg class="sprig" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12 22 C12 15 12 9 12 3" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" fill="none"></path>
+  <path d="M12 9 C8 8 6 5 6 3 C9 3 12 5 12 9 Z" fill="var(--green)"></path>
+  <path d="M12 13 C16 12 18 9 18 7 C15 7 12 9 12 13 Z" fill="var(--sage)"></path>
+  <path d="M12 17 C8 16 6 13 6 11 C9 11 12 13 12 17 Z" fill="var(--mustard)"></path>
+</svg>
+
+<style>
+  .sprig {
+    flex: none;
+  }
+</style>

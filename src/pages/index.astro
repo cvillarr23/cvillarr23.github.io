@@ -47,7 +47,7 @@ const person = {
 
 <Layout description="Projects by Conor Villarreal, a senior software engineer, with how each one is built and run.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
-  <h1>{SITE_NAME}</h1>
+  <h1 class="name-mark">{SITE_NAME}</h1>
   {current && <p class="role">{current.role} at {current.company}</p>}
   <p class="lede">{homeIntro}</p>
   <ul class="quick-links">
