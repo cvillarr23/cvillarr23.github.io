@@ -1,6 +1,9 @@
 ---
 title: 'LegalZoom: intern to senior engineer'
 company: LegalZoom
+description: >-
+  How I went from intern to senior engineer at LegalZoom, automating legal
+  filings with AI-assisted forms, state payments and in-house filing bots.
 intro: >-
   I joined LegalZoom as an intern in June 2023 and have stayed on the team that
   automates legal filings: preparing documents, paying state fees and

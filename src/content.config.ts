@@ -40,6 +40,8 @@ const caseStudies = defineCollection({
     title: z.string(),
     company: z.string(),
     intro: z.string(),
+    // Meta description for search results, about 150 characters. Defaults to intro.
+    description: z.string().optional(),
     // date is YYYY-MM
     timeline: z.array(
       z.object({ date: z.string().regex(/^\d{4}-\d{2}$/), role: z.string(), note: z.string() }),

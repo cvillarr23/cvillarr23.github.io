@@ -3,13 +3,25 @@ import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { projects } from '../data/projects';
 import { getEntry } from 'astro:content';
-import { SITE_NAME } from '../config';
+import { GITHUB_URL, LINKEDIN_URL, SITE_NAME, SITE_URL } from '../config';
 
 const profile = await getEntry('profile', 'profile');
 if (!profile) throw new Error('Missing src/content/profile.md');
+
+// Structured data so search engines connect this site to the person and profiles.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE_NAME,
+  url: SITE_URL,
+  jobTitle: 'Senior Software Engineer',
+  worksFor: { '@type': 'Organization', name: 'LegalZoom' },
+  sameAs: [GITHUB_URL, LINKEDIN_URL],
+};
 ---
 
-<Layout description="Projects by Conor Villarreal, with how each one is built and run.">
+<Layout description="Projects by Conor Villarreal, a senior software engineer, with how each one is built and run.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <h1>{SITE_NAME}</h1>
   <p class="lede">{profile.data.homeIntro}</p>
 
